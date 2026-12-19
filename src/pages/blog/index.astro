@@ -1,0 +1,85 @@
+---
+import PostList from "../../components/PostList.astro";
+import TopicList from "../../components/TopicList.astro";
+import { profile } from "../../data/cv";
+import { topics } from "../../data/site";
+import Base from "../../layouts/Base.astro";
+import { getPosts } from "../../lib/blog";
+
+const posts = await getPosts();
+---
+
+<Base title="Blog" description="Notes on AI tooling, agent harnesses, models, hardware and PC tuning by Evgeny Kapusta.">
+	<section class="section blog" data-path="~/blog" aria-labelledby="blog-title">
+		<p class="section-tag"><span class="layer-id">L04 · L02</span>Notes</p>
+		<header class="section-head">
+			<h1 id="blog-title">Notebook</h1>
+			<p class="section-meta">
+				<span>{posts.length} {posts.length === 1 ? "post" : "posts"} published</span>
+				<a href="/rss.xml">RSS feed</a>
+			</p>
+		</header>
+		{
+			posts.length ? (
+				<div class="list">
+					<PostList posts={posts} headingLevel={2} />
+				</div>
+			) : (
+				<div class="empty">
+					<div class="intro">
+						<p class="lede">First posts are coming. Nothing is published yet, so nothing is listed as if it were.</p>
+						<p class="note">
+							The notebook will collect notes from the bench and from daily work with coding agents, filed under these {topics.length}{" "}
+							topics. Subscribe to the <a href="/rss.xml">RSS feed</a> to get the first one, or follow{" "}
+							<a href={profile.links.github}>github.com/{profile.handle}</a> in the meantime.
+						</p>
+					</div>
+					<div>
+						<h2 class="visually-hidden">Planned topics</h2>
+						<TopicList />
+					</div>
+				</div>
+			)
+		}
+	</section>
+</Base>
+
+<style>
+	.blog {
+		padding-top: clamp(40px, 6vw, 80px);
+	}
+	.list {
+		padding-top: 8px;
+	}
+	.empty {
+		display: grid;
+		grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+		gap: clamp(24px, 4vw, 64px);
+		padding-top: 32px;
+	}
+	.lede {
+		margin: 0 0 20px;
+		max-width: 16em;
+		font: 400 clamp(26px, 2.6vw, 36px) / 1.2 var(--serif);
+		letter-spacing: -0.015em;
+	}
+	.note {
+		margin: 0;
+		max-width: 40ch;
+		color: var(--muted);
+		font-size: 15px;
+	}
+	.note a {
+		color: var(--text);
+		text-decoration-color: var(--accent);
+		text-underline-offset: 3px;
+	}
+	.note a:hover {
+		color: var(--accent);
+	}
+	@media (max-width: 1023px) {
+		.empty {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

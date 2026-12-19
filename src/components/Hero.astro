@@ -1,0 +1,658 @@
+---
+import { profile } from "../data/cv";
+
+// L02 silkscreen trace: one period of a square wave through an underdamped second-order
+// system (step response with ζ ≈ 0.22), the ringing a scope shows on a fast edge.
+const tracePath = (() => {
+	const a = 0.1;
+	const w = 0.45;
+	const pts: string[] = [];
+	for (let i = 0; i <= 200; i++) {
+		const rising = i < 100;
+		const t = rising ? i : i - 100;
+		const step =
+			1 - Math.exp(-a * t) * (Math.cos(w * t) + (a / w) * Math.sin(w * t));
+		pts.push(
+			`${(i * 1.6).toFixed(1)},${(45 + (rising ? -30 : 30) * step).toFixed(1)}`,
+		);
+	}
+	return `M${pts.join(" L")}`;
+})();
+
+const layers = [
+	{
+		n: 4,
+		id: "L04",
+		name: "AI tooling",
+		desc: "Agent harnesses, models → Blog",
+		href: "#blog",
+		to: "Blog",
+	},
+	{
+		n: 3,
+		id: "L03",
+		name: "Backend",
+		desc: "Go, gRPC, MQTT, Kubernetes → CV",
+		href: "#cv",
+		to: "CV",
+	},
+	{
+		n: 2,
+		id: "L02",
+		name: "Hardware",
+		desc: "Scopes, audio, BIOS → Projects",
+		href: "#projects",
+		to: "Projects",
+	},
+	{
+		n: 1,
+		id: "L01",
+		name: "Firmware",
+		desc: "QMK for NuPhy boards → Projects",
+		href: "#projects",
+		to: "Projects",
+	},
+];
+---
+
+<section class="hero" id="top" data-path="~/" aria-labelledby="hero-title">
+	<div class="hero-inner">
+		<div class="hero-copy">
+			<p class="who">{profile.name}</p>
+			<p class="meta-line mono"><span>Senior software engineer</span><span>Warsaw, PL</span><span>10+ years</span></p>
+			<h1 id="hero-title" class="display" data-split>I work every layer, from key matrix to message broker.</h1>
+			<p class="lede">
+				By day I build IoT backends at Viessmann / Carrier Global that move millions of HVAC device events a day over MQTT. After hours I
+				take hardware apart: keyboard firmware, oscilloscopes, audio interfaces, BIOS profiles.
+			</p>
+			<div class="cta-row">
+				<a class="btn btn-primary" href="#projects">See the projects</a>
+				<a class="btn" href="/cv/">Read the CV</a>
+			</div>
+			<p class="scroll-hint mono" aria-hidden="true"><span class="hint-line"></span>Scroll to separate the layers</p>
+		</div>
+
+		<div class="stack-stage">
+			<div class="rig" data-rig>
+				<div class="layer is-active" style="--i:0" data-layer="1">
+					<div class="plane plane-fw" aria-hidden="true">
+						<span class="silk">L01 · FIRMWARE</span>
+						<div class="keygrid"></div>
+						<span class="silk silk-br">QMK · nuphy-keyboards</span>
+					</div>
+					<i class="anchor" aria-hidden="true"></i>
+				</div>
+				<div class="layer" style="--i:1" data-layer="2">
+					<div class="plane plane-hw" aria-hidden="true">
+						<span class="silk">L02 · HARDWARE</span>
+						<svg class="trace" viewBox="0 -10 320 110" preserveAspectRatio="none"><path d={tracePath}></path></svg>
+						<span class="silk silk-br">CH1 · 6204BD</span>
+					</div>
+					<i class="anchor" aria-hidden="true"></i>
+				</div>
+				<div class="layer" style="--i:2" data-layer="3">
+					<div class="plane plane-be" aria-hidden="true">
+						<span class="silk">L03 · BACKEND</span>
+						<div class="lanes">
+							<span>devices/+/telemetry</span><span>devices/+/state</span><span>devices/+/cmd</span><span>fleet/events</span>
+						</div>
+						<span class="silk silk-br">MQTT · EMQX · k8s</span>
+					</div>
+					<i class="anchor" aria-hidden="true"></i>
+				</div>
+				<div class="layer" style="--i:3" data-layer="4">
+					<div class="plane plane-ai" aria-hidden="true">
+						<span class="silk">L04 · AI TOOLING</span>
+						<div class="prompt">
+							<span>&gt; harness.tune(model, tools)</span><span>&gt; agent.run --plan --verify</span><span>&gt; eval diff --against main</span>
+						</div>
+						<span class="silk silk-br">agents · harnesses</span>
+					</div>
+					<i class="anchor" aria-hidden="true"></i>
+				</div>
+				<div class="ground" aria-hidden="true"></div>
+			</div>
+			<!-- Leader-line callouts: a flat 2D overlay positioned from each layer's projected corner. -->
+			<nav class="callouts" aria-label="Layers">
+				{
+					layers.map((l) => (
+						<a class:list={["callout", { "is-active": l.n === 1 }]} href={l.href} data-for={l.n}>
+							<span class="leader" aria-hidden="true" />
+							<span class="callout-text">
+								<span class="callout-id">{l.id}</span>
+								<span class="callout-name">{l.name}</span>
+								<span class="callout-desc">{l.desc}</span>
+							</span>
+						</a>
+					))
+				}
+			</nav>
+		</div>
+
+		<nav class="layer-index" aria-label="Layers">
+			{
+				layers.map((l) => (
+					<a href={l.href}>
+						<span class="callout-id">{l.id}</span>
+						{l.name}
+						<span class="li-to">{l.to}</span>
+					</a>
+				))
+			}
+		</nav>
+	</div>
+</section>
+
+<script>
+	import { gsap, ScrollTrigger } from "../scripts/motion";
+
+	const rig = document.querySelector<HTMLElement>("[data-rig]");
+	const stage = rig?.parentElement;
+	if (rig && stage) {
+		const layers = Array.from(rig.querySelectorAll<HTMLElement>(".layer"));
+		const anchors = layers.map((l) => l.querySelector(".anchor") as HTMLElement);
+		const callouts = layers.map((l) => stage.querySelector(`.callout[data-for="${l.dataset.layer}"]`) as HTMLElement);
+
+		const placeCallouts = () => {
+			if (!callouts[0].offsetParent) return; // hidden on narrow screens
+			const s = stage.getBoundingClientRect();
+			const pts = anchors.map((a) => {
+				const r = a.getBoundingClientRect();
+				return { x: r.left - s.left, y: r.top - s.top };
+			});
+			const col = Math.max(...pts.map((p) => p.x)) + 28;
+			pts.forEach((p, i) => {
+				const st = callouts[i].style;
+				st.setProperty("--x", `${p.x.toFixed(1)}px`);
+				st.setProperty("--y", `${p.y.toFixed(1)}px`);
+				st.setProperty("--len", `${(col - p.x).toFixed(1)}px`);
+			});
+		};
+		placeCallouts();
+		addEventListener("resize", placeCallouts);
+		document.fonts.ready.then(placeCallouts);
+
+		// Follow the rig every frame, but only while the hero is on screen.
+		let tracking = false;
+		new IntersectionObserver(([e]) => {
+			if (e.isIntersecting && !tracking) gsap.ticker.add(placeCallouts);
+			else if (!e.isIntersecting && tracking) gsap.ticker.remove(placeCallouts);
+			tracking = e.isIntersecting;
+		}).observe(stage);
+
+		const setActive = (n: number) =>
+			layers.forEach((l, i) => {
+				l.classList.toggle("is-active", i + 1 === n);
+				callouts[i].classList.toggle("is-active", i + 1 === n);
+			});
+
+		const h1 = document.querySelector<HTMLElement>("[data-split]");
+		const splitWords = (el: HTMLElement) => {
+			if (!el.dataset.splitDone) {
+				const text = el.textContent?.trim() ?? "";
+				el.setAttribute("aria-label", text);
+				el.replaceChildren(
+					...text.split(" ").flatMap((w, i) => {
+						const span = document.createElement("span");
+						span.className = "w";
+						span.setAttribute("aria-hidden", "true");
+						span.textContent = w;
+						return i ? [" ", span] : [span];
+					}),
+				);
+				el.dataset.splitDone = "1";
+			}
+			return el.querySelectorAll(".w");
+		};
+
+		const mm = gsap.matchMedia();
+		mm.add(
+			{
+				desktop: "(min-width: 900px) and (prefers-reduced-motion: no-preference)",
+				mobile: "(max-width: 899px) and (prefers-reduced-motion: no-preference)",
+			},
+			(ctx) => {
+				const desktop = ctx.conditions?.desktop;
+				const intro = gsap.timeline({ defaults: { ease: "power3.out" } });
+				if (h1) intro.from(splitWords(h1), { yPercent: 40, opacity: 0, duration: 0.9, stagger: 0.045 });
+				intro
+					.from(".hero .who, .hero .meta-line, .hero .lede, .hero .cta-row, .hero .scroll-hint", { y: 16, opacity: 0, duration: 0.7, stagger: 0.08 }, 0.25)
+					.from(rig, { "--open": 0.06, duration: 1.4, ease: "power4.out" }, 0.1)
+					.from(".callouts", { opacity: 0, duration: 0.6, ease: "none" }, 0.9);
+
+				if (desktop) {
+					// Pinned scrub: the layers separate further and rotate; each lights up in turn, firmware first.
+					const cs = getComputedStyle(rig);
+					const from = Object.fromEntries(["--gap", "--rz", "--rx"].map((k) => [k, cs.getPropertyValue(k).trim()]));
+					gsap
+						.timeline({
+							scrollTrigger: {
+								trigger: ".hero",
+								start: "top top",
+								end: "+=120%",
+								pin: true,
+								scrub: 0.6,
+								onUpdate: (st) => setActive(Math.min(4, 1 + Math.floor(st.progress * 4))),
+							},
+						})
+						.fromTo(rig, from, { "--gap": "104px", "--rz": "-24deg", "--rx": "62deg", ease: "none", duration: 1 });
+				}
+				return () => setActive(1);
+			},
+		);
+		document.fonts.ready.then(() => ScrollTrigger.refresh());
+	}
+</script>
+
+<style>
+	.hero {
+		margin-top: calc(var(--head) * -1);
+		min-height: 100vh;
+		min-height: 100svh;
+		padding: var(--head) var(--pad) var(--bar);
+		display: flex;
+		background: var(--bg);
+	}
+	.hero-inner {
+		width: 100%;
+		max-width: var(--max);
+		margin: 0 auto;
+		display: grid;
+		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+		align-items: center;
+		gap: 24px;
+	}
+	.hero-copy {
+		position: relative;
+		z-index: 2;
+		padding-block: 48px;
+	}
+	.who {
+		margin: 0 0 6px;
+		font: 500 16px var(--sans);
+	}
+	.meta-line {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px 0;
+		margin: 0 0 28px;
+		font-size: 12px;
+		color: var(--faint);
+		letter-spacing: 0.02em;
+	}
+	.meta-line span + span::before {
+		content: "·";
+		margin: 0 10px;
+	}
+	.display {
+		font-family: var(--serif);
+		font-weight: 350;
+		font-optical-sizing: auto;
+		font-size: clamp(44px, 5.2vw, 82px);
+		line-height: 0.98;
+		letter-spacing: -0.022em;
+		margin: 0;
+		max-width: 12ch;
+		text-wrap: balance;
+	}
+	.display :global(.w) {
+		display: inline-block;
+	}
+	.lede {
+		margin: 28px 0 0;
+		max-width: 46ch;
+		color: var(--muted);
+		font-size: 17px;
+	}
+	.cta-row {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 12px;
+		margin-top: 32px;
+	}
+	.scroll-hint {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		margin: 56px 0 0;
+		font-size: 11px;
+		color: var(--faint);
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
+	.hint-line {
+		width: 40px;
+		height: 1px;
+		background: var(--faint);
+	}
+
+	/* The 3D stack */
+	.stack-stage {
+		position: relative;
+		height: min(80vh, 720px);
+		perspective: 1900px;
+		perspective-origin: 40% 30%;
+		display: grid;
+		place-items: center;
+	}
+	.rig {
+		--rx: 58deg;
+		--rz: -38deg;
+		--gap: 74px;
+		--open: 1;
+		position: relative;
+		width: 400px;
+		height: 262px;
+		margin-right: 300px;
+		transform-style: preserve-3d;
+		transform: translateY(40px) rotateX(var(--rx)) rotateZ(var(--rz));
+	}
+	.layer {
+		position: absolute;
+		inset: 0;
+		transform-style: preserve-3d;
+		transform: translateZ(calc(var(--i) * var(--gap) * var(--open)));
+	}
+	.plane {
+		position: absolute;
+		inset: 0;
+		overflow: hidden;
+		border: 1px solid rgba(238, 232, 222, 0.22);
+		border-radius: 6px;
+		background: rgba(36, 34, 31, 0.5);
+		-webkit-backdrop-filter: blur(5px);
+		backdrop-filter: blur(5px);
+		transition:
+			border-color 0.35s,
+			background-color 0.35s;
+	}
+	.plane-fw {
+		background: rgba(22, 21, 20, 0.92);
+	}
+	.silk {
+		position: absolute;
+		top: 10px;
+		left: 12px;
+		font: 500 9.5px var(--mono);
+		letter-spacing: 0.1em;
+		color: var(--faint);
+	}
+	.silk-br {
+		top: auto;
+		left: auto;
+		right: 12px;
+		bottom: 9px;
+		letter-spacing: 0.04em;
+		font-weight: 400;
+	}
+	.keygrid {
+		position: absolute;
+		inset: 34px 16px 30px;
+		background-image:
+			linear-gradient(to right, rgba(238, 232, 222, 0.13) 1px, transparent 1px),
+			linear-gradient(to bottom, rgba(238, 232, 222, 0.13) 1px, transparent 1px);
+		background-size: calc(100% / 16) calc(100% / 6);
+		border-right: 1px solid rgba(238, 232, 222, 0.13);
+		border-bottom: 1px solid rgba(238, 232, 222, 0.13);
+	}
+	.trace {
+		position: absolute;
+		left: 14px;
+		top: 46px;
+		height: calc(100% - 84px);
+		width: calc(100% - 28px);
+		overflow: visible;
+	}
+	.trace path {
+		fill: none;
+		stroke: var(--muted);
+		stroke-width: 1.6;
+		vector-effect: non-scaling-stroke;
+		transition: stroke 0.35s;
+	}
+	.lanes {
+		position: absolute;
+		inset: 40px 14px 34px;
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+	}
+	.lanes span {
+		font: 9.5px var(--mono);
+		color: var(--faint);
+		border-bottom: 1px dashed rgba(238, 232, 222, 0.16);
+		padding-bottom: 6px;
+	}
+	.prompt {
+		position: absolute;
+		inset: 44px 16px 34px;
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
+	}
+	.prompt span {
+		font: 10.5px var(--mono);
+		color: var(--muted);
+	}
+	.anchor {
+		position: absolute;
+		left: 100%;
+		top: 100%;
+		width: 0;
+		height: 0;
+	}
+	.ground {
+		position: absolute;
+		inset: 6% 4%;
+		transform: translateZ(-24px);
+		background: radial-gradient(closest-side, rgba(0, 0, 0, 0.7), transparent);
+		filter: blur(14px);
+	}
+
+	.callouts {
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+	}
+	/* Static positions match the default exploded state at 1440px; JS re-measures every frame. */
+	.callout {
+		position: absolute;
+		left: var(--x);
+		top: var(--y);
+		display: flex;
+		align-items: flex-start;
+		text-decoration: none;
+		pointer-events: auto;
+		white-space: nowrap;
+	}
+	.callout[data-for="4"] {
+		--x: calc(50% + 97px);
+		--y: calc(50% - 160px);
+		--len: 28px;
+	}
+	.callout[data-for="3"] {
+		--x: calc(50% + 94px);
+		--y: calc(50% - 95px);
+		--len: 31px;
+	}
+	.callout[data-for="2"] {
+		--x: calc(50% + 90px);
+		--y: calc(50% - 32px);
+		--len: 35px;
+	}
+	.callout[data-for="1"] {
+		--x: calc(50% + 87px);
+		--y: calc(50% + 28px);
+		--len: 38px;
+	}
+	.leader {
+		position: relative;
+		flex: none;
+		width: var(--len);
+		height: 1px;
+		background: var(--faint);
+		transition: background-color 0.3s;
+	}
+	.leader::before {
+		content: "";
+		position: absolute;
+		left: -3px;
+		top: -3px;
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		border: 1px solid var(--faint);
+		background: var(--bg);
+		transition:
+			border-color 0.3s,
+			background-color 0.3s;
+	}
+	.callout-text {
+		display: grid;
+		grid-template-columns: auto 1fr;
+		column-gap: 10px;
+		margin: -11px 0 0 12px;
+	}
+	.callout-id {
+		font: 500 10.5px var(--mono);
+		color: var(--faint);
+		letter-spacing: 0.06em;
+		padding-top: 4px;
+	}
+	.callout-name {
+		font: 500 16px var(--sans);
+		color: var(--text);
+	}
+	.callout-desc {
+		grid-column: 2;
+		font: 11px/1.45 var(--mono);
+		color: var(--muted);
+	}
+	.callout:hover .callout-name {
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+	.callout:hover .leader,
+	.callout.is-active .leader {
+		background: var(--accent);
+	}
+	.callout:hover .leader::before,
+	.callout.is-active .leader::before {
+		border-color: var(--accent);
+		background: var(--accent);
+	}
+	.layer.is-active .plane {
+		border-color: rgba(108, 207, 224, 0.7);
+		background-color: rgba(28, 27, 25, 0.62);
+	}
+	.layer.is-active .silk:not(.silk-br),
+	.callout.is-active .callout-id,
+	.callout.is-active .callout-name {
+		color: var(--accent);
+	}
+	.layer.is-active .trace path {
+		stroke: var(--accent);
+	}
+	.layer.is-active .keygrid {
+		background-image:
+			linear-gradient(to right, rgba(108, 207, 224, 0.4) 1px, transparent 1px),
+			linear-gradient(to bottom, rgba(108, 207, 224, 0.4) 1px, transparent 1px);
+		border-color: rgba(108, 207, 224, 0.4);
+	}
+	.layer.is-active .lanes span {
+		color: var(--accent);
+		border-color: rgba(108, 207, 224, 0.45);
+	}
+	.layer.is-active .prompt span {
+		color: var(--accent);
+	}
+
+	.layer-index {
+		display: none;
+	}
+
+	@media (max-width: 1180px) {
+		.rig {
+			width: 320px;
+			height: 210px;
+			margin-right: 240px;
+			--gap: 62px;
+		}
+	}
+	@media (max-width: 899px) {
+		.hero {
+			min-height: 0;
+			padding-top: calc(var(--head) + 0px);
+		}
+		.hero-inner {
+			grid-template-columns: 1fr;
+			gap: 0;
+		}
+		.hero-copy {
+			padding-block: 32px 8px;
+		}
+		.scroll-hint {
+			display: none;
+		}
+		.stack-stage {
+			height: 320px;
+			perspective: 1200px;
+			perspective-origin: 50% 20%;
+		}
+		.rig {
+			width: 230px;
+			height: 152px;
+			margin: 0;
+			--gap: 44px;
+			transform: translateY(20px) rotateX(var(--rx)) rotateZ(var(--rz));
+		}
+		.callouts {
+			display: none;
+		}
+		.silk {
+			font-size: 8px;
+		}
+		.silk-br,
+		.lanes span:nth-child(n + 3),
+		.prompt span:nth-child(3) {
+			display: none;
+		}
+		.prompt span {
+			font-size: 8.5px;
+		}
+		.lanes span {
+			font-size: 8px;
+		}
+		.layer-index {
+			display: block;
+			border-bottom: 1px solid var(--border);
+		}
+		.layer-index a {
+			display: grid;
+			grid-template-columns: 44px 1fr auto;
+			align-items: baseline;
+			padding: 14px 0;
+			border-top: 1px solid var(--border);
+			text-decoration: none;
+			font: 500 16px var(--sans);
+		}
+		.layer-index .callout-id {
+			padding: 0;
+		}
+		.li-to {
+			font: 12px var(--mono);
+			color: var(--muted);
+		}
+		.li-to::before {
+			content: "→ ";
+		}
+	}
+	@media (max-width: 640px) {
+		.meta-line {
+			font-size: 11.5px;
+		}
+		.meta-line span + span::before {
+			margin: 0 7px;
+		}
+	}
+</style>

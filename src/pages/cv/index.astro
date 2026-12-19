@@ -1,0 +1,620 @@
+---
+import { education, languages, profile, roles, skills } from "../../data/cv";
+import Base from "../../layouts/Base.astro";
+
+const pdf = "/cv/evgeny-kapusta-cv.pdf";
+const contacts = [
+	{ k: "Email", v: profile.email, href: `mailto:${profile.email}` },
+	{ k: "GitHub", v: "github.com/ryodeushii", href: profile.links.github },
+	{
+		k: "LinkedIn",
+		v: "linkedin.com/in/eugenekapusta",
+		href: profile.links.linkedin,
+	},
+	{
+		k: "Web",
+		v: "ryodeushii.github.io",
+		href: "https://ryodeushii.github.io/",
+	},
+];
+---
+
+<Base title="CV" description={`${profile.name}, ${profile.title} in ${profile.location}. ${profile.about}`} type="profile">
+	<article class="cv wrap" data-path="~/cv">
+		<header class="cv-head">
+			<p class="eyebrow mono"><span>Curriculum vitae</span><span>{profile.location}</span></p>
+			<h1>{profile.name}</h1>
+			<p class="role">{profile.title}<span class="handle mono">{profile.handle}</span></p>
+			<ul class="contacts">
+				{
+					contacts.map((c) => (
+						<li>
+							<span class="ck mono">{c.k}</span>
+							<a href={c.href}>{c.v}</a>
+						</li>
+					))
+				}
+			</ul>
+			<div class="cv-actions no-print">
+				<a class="btn btn-primary" href={pdf} download>Download PDF<span class="mono pdf-meta">A4</span></a>
+				<button class="btn js-only" type="button" data-print>Print</button>
+			</div>
+		</header>
+
+		<section class="block about" aria-labelledby="about-h">
+			<h2 id="about-h" class="block-h mono">About</h2>
+			<p class="about-text">{profile.about}</p>
+		</section>
+
+		<section class="block" aria-labelledby="exp-h">
+			<h2 id="exp-h" class="block-h mono">Experience</h2>
+			<ol class="timeline">
+				{
+					roles.map((r) => (
+						<li class:list={["job", { "is-now": r.end === "Present" }]}>
+							<p class="when mono">
+								<time>{r.start}</time>
+								<span class="dash" aria-hidden="true">
+									—
+								</span>
+								<span class="visually-hidden"> to </span>
+								<time>{r.end}</time>
+							</p>
+							<span class="node" aria-hidden="true" />
+							<div class="job-body">
+								<h3 class="company">{r.company}</h3>
+								<p class="job-title mono">
+									{r.title}
+									{r.location && <span> · {r.location}</span>}
+								</p>
+								<p class="summary">{r.summary}</p>
+								<ul class="highlights">
+									{r.highlights.map((h) => (
+										<li>{h}</li>
+									))}
+								</ul>
+								<p class="job-stack mono">
+									<span class="visually-hidden">Stack: </span>
+									{r.stack.join(" · ")}
+								</p>
+							</div>
+						</li>
+					))
+				}
+			</ol>
+		</section>
+
+		<section class="block" aria-labelledby="skills-h">
+			<h2 id="skills-h" class="block-h mono">Skills</h2>
+			<dl class="skills">
+				{
+					Object.entries(skills).map(([group, items]) => (
+						<div>
+							<dt class="mono">{group}</dt>
+							<dd>{items.join(" · ")}</dd>
+						</div>
+					))
+				}
+			</dl>
+		</section>
+
+		<div class="block two">
+			<section aria-labelledby="edu-h">
+				<h2 id="edu-h" class="block-h mono">Education</h2>
+				<ul class="plain">
+					{
+						education.map((e) => (
+							<li>
+								<span class="item-main">{e.degree}</span>
+								<span class="item-sub">{e.school}</span>
+							</li>
+						))
+					}
+				</ul>
+			</section>
+			<section aria-labelledby="lang-h">
+				<h2 id="lang-h" class="block-h mono">Languages</h2>
+				<ul class="plain">
+					{
+						languages.map((l) => (
+							<li class="lang">
+								<span class="item-main">{l.name}</span>
+								<span class="item-sub mono">{l.level}</span>
+							</li>
+						))
+					}
+				</ul>
+			</section>
+		</div>
+	</article>
+</Base>
+
+<script>
+	for (const b of document.querySelectorAll("[data-print]")) b.addEventListener("click", () => window.print());
+</script>
+
+<style>
+	.cv {
+		max-width: 1120px;
+		padding-top: clamp(40px, 6vw, 80px);
+	}
+	.eyebrow {
+		display: flex;
+		gap: 0;
+		margin: 0 0 24px;
+		font-size: 12px;
+		color: var(--faint);
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+	}
+	.eyebrow span + span::before {
+		content: "·";
+		margin: 0 10px;
+	}
+	h1 {
+		margin: 0;
+		font: 330 clamp(56px, 9vw, 132px) / 0.92 var(--serif);
+		font-variation-settings: "opsz" 72;
+		letter-spacing: -0.04em;
+	}
+	.role {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 8px 16px;
+		margin: 20px 0 0;
+		font: 400 clamp(20px, 2vw, 26px) / 1.3 var(--sans);
+		color: var(--text);
+	}
+	.handle {
+		font-size: 13px;
+		color: var(--faint);
+	}
+	.contacts {
+		list-style: none;
+		margin: 36px 0 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, auto));
+		justify-content: start;
+		gap: 12px 40px;
+		border-top: 1px solid var(--border);
+		padding-top: 18px;
+	}
+	.contacts li {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+	}
+	.ck {
+		font-size: 11px;
+		color: var(--faint);
+	}
+	.contacts a {
+		font-size: 15px;
+		text-decoration: none;
+		color: var(--text);
+		border-bottom: 1px solid #4a443d;
+		width: fit-content;
+	}
+	.contacts a:hover {
+		color: var(--accent);
+		border-color: var(--accent);
+	}
+	.cv-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 12px;
+		margin-top: 32px;
+	}
+	.pdf-meta {
+		font-size: 11px;
+		opacity: 0.6;
+	}
+
+	.block {
+		display: grid;
+		grid-template-columns: 180px minmax(0, 1fr);
+		gap: 16px 40px;
+		margin-top: clamp(56px, 7vw, 96px);
+		padding-top: 18px;
+		border-top: 1px solid var(--text);
+	}
+	.block-h {
+		margin: 0;
+		font-size: 12px;
+		font-weight: 400;
+		color: var(--muted);
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
+	.about-text {
+		margin: 0;
+		max-width: 34em;
+		font: 400 clamp(21px, 2vw, 27px) / 1.4 var(--serif);
+		letter-spacing: -0.01em;
+		text-wrap: pretty;
+	}
+
+	/* Experience as a vertical timeline: dates | rail | entry. */
+	.timeline {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	.job {
+		position: relative;
+		display: grid;
+		grid-template-columns: 150px 28px minmax(0, 1fr);
+		column-gap: 16px;
+		padding-bottom: 44px;
+	}
+	.job::before {
+		content: "";
+		position: absolute;
+		left: calc(150px + 16px + 13.5px);
+		top: 14px;
+		bottom: -6px;
+		width: 1px;
+		background: var(--border-strong);
+	}
+	.job:last-child::before {
+		bottom: auto;
+		height: calc(100% - 44px);
+	}
+	.when {
+		margin: 0;
+		padding-top: 6px;
+		font-size: 12.5px;
+		color: var(--faint);
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+	}
+	.dash {
+		margin: 0 4px;
+	}
+	.node {
+		position: relative;
+		z-index: 1;
+		justify-self: center;
+		width: 9px;
+		height: 9px;
+		margin-top: 10px;
+		border-radius: 50%;
+		border: 1px solid var(--muted);
+		background: var(--bg);
+	}
+	.is-now .node {
+		border-color: var(--accent);
+		background: var(--accent);
+		box-shadow: 0 0 0 4px var(--accent-soft);
+	}
+	.is-now .when {
+		color: var(--accent);
+	}
+	.company {
+		margin: 0;
+		font: 400 clamp(26px, 2.6vw, 34px) / 1.1 var(--serif);
+		letter-spacing: -0.02em;
+	}
+	.job-title {
+		margin: 6px 0 0;
+		font-size: 12.5px;
+		color: var(--faint);
+	}
+	.summary {
+		margin: 14px 0 0;
+		max-width: 62ch;
+		color: var(--text);
+		font-size: 16px;
+	}
+	.highlights {
+		margin: 10px 0 0;
+		padding: 0;
+		list-style: none;
+		max-width: 66ch;
+	}
+	.highlights li {
+		position: relative;
+		padding-left: 18px;
+		color: var(--muted);
+		font-size: 15px;
+		line-height: 1.55;
+	}
+	.highlights li + li {
+		margin-top: 4px;
+	}
+	.highlights li::before {
+		content: "–";
+		position: absolute;
+		left: 0;
+		color: var(--faint);
+	}
+	.job-stack {
+		margin: 14px 0 0;
+		font-size: 12px;
+		line-height: 1.7;
+		color: var(--faint);
+	}
+
+	.skills {
+		margin: 0;
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0 40px;
+	}
+	.skills div {
+		display: grid;
+		grid-template-columns: 120px minmax(0, 1fr);
+		gap: 16px;
+		padding: 12px 0;
+		border-bottom: 1px solid var(--border);
+	}
+	.skills dt {
+		font-size: 11.5px;
+		color: var(--faint);
+		padding-top: 3px;
+	}
+	.skills dd {
+		margin: 0;
+		font-size: 15px;
+	}
+
+	.two {
+		grid-template-columns: 1fr 1fr;
+		border-top: 0;
+		padding-top: 0;
+		gap: 40px;
+	}
+	.two section {
+		display: grid;
+		grid-template-columns: 180px minmax(0, 1fr);
+		gap: 16px 40px;
+		padding-top: 18px;
+		border-top: 1px solid var(--text);
+	}
+	.plain {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	.plain li {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		padding-bottom: 12px;
+	}
+	.plain .lang {
+		flex-direction: row;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 16px;
+		padding: 8px 0;
+		border-bottom: 1px solid var(--border);
+	}
+	.item-main {
+		font: 400 21px/1.25 var(--serif);
+	}
+	.item-sub {
+		color: var(--muted);
+		font-size: 14.5px;
+	}
+	.lang .item-sub {
+		font-size: 12px;
+		color: var(--faint);
+	}
+
+	@media (max-width: 1023px) {
+		.two {
+			grid-template-columns: 1fr;
+		}
+		.contacts {
+			grid-template-columns: repeat(2, minmax(0, auto));
+		}
+	}
+	@media (max-width: 899px) {
+		.block,
+		.two section {
+			grid-template-columns: 1fr;
+		}
+		.skills {
+			grid-template-columns: 1fr;
+		}
+	}
+	@media (max-width: 640px) {
+		.contacts {
+			grid-template-columns: 1fr;
+		}
+		.job {
+			grid-template-columns: 20px minmax(0, 1fr);
+			column-gap: 12px;
+		}
+		.job::before {
+			left: 9.5px;
+		}
+		.when {
+			grid-column: 2;
+			padding-top: 0;
+			margin-bottom: 6px;
+		}
+		.node {
+			grid-column: 1;
+			grid-row: 1;
+			margin-top: 5px;
+		}
+		.job-body {
+			grid-column: 2;
+		}
+		.skills div {
+			grid-template-columns: 1fr;
+			gap: 4px;
+		}
+	}
+
+	/* ── Print: A4, light paper, black ink, ~2 pages ─────────────── */
+	@page {
+		size: A4;
+		margin: 13mm 15mm 13mm;
+	}
+	@media print {
+		.cv {
+			max-width: none;
+			padding: 0;
+			font-size: 9pt;
+			line-height: 1.36;
+		}
+		.eyebrow {
+			margin-bottom: 3mm;
+			font-size: 7.5pt;
+		}
+		h1 {
+			font-size: 30pt;
+			letter-spacing: -0.03em;
+		}
+		.role {
+			margin-top: 2mm;
+			font-size: 12pt;
+		}
+		.handle {
+			font-size: 8pt;
+		}
+		.contacts {
+			margin-top: 4mm;
+			padding-top: 3mm;
+			gap: 2mm 8mm;
+			grid-template-columns: repeat(4, auto);
+		}
+		.ck {
+			font-size: 6.5pt;
+		}
+		.contacts a {
+			font-size: 8.5pt;
+			border: 0;
+		}
+		.block,
+		.two section {
+			grid-template-columns: 26mm minmax(0, 1fr);
+			gap: 2mm 6mm;
+		}
+		.block {
+			margin-top: 5mm;
+			padding-top: 2.5mm;
+		}
+		.two {
+			grid-template-columns: 1fr 1fr;
+			gap: 8mm;
+			padding-top: 0;
+			break-inside: avoid;
+		}
+		.two section {
+			padding-top: 2.5mm;
+		}
+		.block-h {
+			font-size: 7.5pt;
+			color: #111;
+		}
+		.about-text {
+			font-size: 10.5pt;
+			max-width: none;
+		}
+		.job {
+			grid-template-columns: 27mm 4mm minmax(0, 1fr);
+			column-gap: 2.5mm;
+			padding-bottom: 3.4mm;
+			break-inside: avoid;
+		}
+		.job::before {
+			left: calc(27mm + 2.5mm + 2mm - 0.5px);
+			top: 3mm;
+			background: #bbb;
+		}
+		.job:last-child::before {
+			height: calc(100% - 3.4mm);
+		}
+		.when {
+			padding-top: 1mm;
+			font-size: 7.5pt;
+			color: #333;
+		}
+		.node {
+			width: 6px;
+			height: 6px;
+			margin-top: 2mm;
+			border-color: #111;
+			background: #fff;
+		}
+		.is-now .node {
+			background: #111;
+			box-shadow: none;
+		}
+		.is-now .when {
+			color: #111;
+		}
+		.company {
+			font-size: 13pt;
+		}
+		.job-title {
+			margin-top: 0.5mm;
+			font-size: 7.5pt;
+		}
+		.summary {
+			margin-top: 1mm;
+			font-size: 9pt;
+			max-width: none;
+		}
+		.highlights {
+			margin-top: 1mm;
+			max-width: none;
+		}
+		.highlights li {
+			font-size: 8.6pt;
+			line-height: 1.34;
+			color: #222;
+			padding-left: 3.5mm;
+		}
+		.highlights li + li {
+			margin-top: 0.4mm;
+		}
+		.job-stack {
+			margin-top: 1.2mm;
+			font-size: 7.3pt;
+			line-height: 1.4;
+			color: #444;
+		}
+		.skills {
+			grid-template-columns: 1fr 1fr;
+			gap: 0 8mm;
+		}
+		.skills div {
+			grid-template-columns: 22mm minmax(0, 1fr);
+			gap: 3mm;
+			padding: 1.4mm 0;
+		}
+		.skills dt {
+			font-size: 7pt;
+			padding-top: 0.6mm;
+		}
+		.skills dd {
+			font-size: 9pt;
+		}
+		.item-main {
+			font-size: 11pt;
+		}
+		.item-sub {
+			font-size: 8.5pt;
+		}
+		.plain li {
+			padding-bottom: 1mm;
+		}
+		.plain .lang {
+			padding: 1mm 0;
+		}
+		.lang .item-sub {
+			font-size: 7.5pt;
+		}
+		.block-h,
+		.company {
+			break-after: avoid;
+		}
+	}
+</style>

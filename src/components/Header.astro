@@ -1,0 +1,151 @@
+---
+import { profile } from "../data/cv";
+import { pages } from "../data/site";
+
+const path = Astro.url.pathname;
+const isCurrent = (href: string) =>
+	href === "/" ? path === "/" : path.startsWith(href);
+---
+
+<header class="top no-print">
+	<a class="mark" href="/" aria-label={`${profile.name}, home`}>
+		<span class="mark-dot" aria-hidden="true"></span>{profile.handle}
+	</a>
+	<nav class="nav" aria-label="Primary">
+		{
+			pages.map((p) => (
+				<a href={p.href} aria-current={isCurrent(p.href) ? "page" : undefined}>
+					{p.label}
+				</a>
+			))
+		}
+		<a href={profile.links.github} rel="me">GitHub <span aria-hidden="true">↗</span></a>
+	</nav>
+	<button class="kbd-btn js-only" type="button" data-palette-open aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K /">
+		<span>Jump to</span><kbd data-mod>Ctrl</kbd><kbd>K</kbd>
+	</button>
+</header>
+
+<style>
+	.top {
+		position: fixed;
+		inset: 0 0 auto;
+		z-index: 30;
+		height: var(--head);
+		display: grid;
+		grid-template-columns: 1fr auto 1fr;
+		align-items: center;
+		padding: 0 var(--pad);
+		background: var(--bg);
+		border-bottom: 1px solid var(--border);
+	}
+	.mark {
+		justify-self: start;
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+		font: 500 14px var(--mono);
+		text-decoration: none;
+		letter-spacing: 0.01em;
+	}
+	.mark-dot {
+		width: 8px;
+		height: 8px;
+		border-radius: 2px;
+		background: var(--accent);
+	}
+	.nav {
+		display: flex;
+		gap: 4px;
+	}
+	.nav a {
+		position: relative;
+		font-size: 14px;
+		color: var(--muted);
+		text-decoration: none;
+		padding: 6px 12px;
+		border-radius: 5px;
+		transition:
+			color 0.2s,
+			background-color 0.2s;
+	}
+	.nav a:hover {
+		color: var(--text);
+		background: var(--raised);
+	}
+	.nav a[aria-current="page"] {
+		color: var(--text);
+	}
+	.nav a[aria-current="page"]::after {
+		content: "";
+		position: absolute;
+		left: 12px;
+		right: 12px;
+		bottom: -1px;
+		height: 1px;
+		background: var(--accent);
+	}
+	.kbd-btn {
+		justify-self: end;
+		display: inline-flex;
+		align-items: center;
+		gap: 2px;
+		font: 13px var(--sans);
+		color: var(--muted);
+		background: var(--surface);
+		border: 1px solid var(--border);
+		border-radius: 7px;
+		padding: 5px 6px 5px 12px;
+		cursor: pointer;
+		transition:
+			color 0.2s,
+			border-color 0.2s;
+	}
+	.kbd-btn:hover {
+		color: var(--text);
+		border-color: var(--faint);
+	}
+	.kbd-btn span {
+		margin-right: 12px;
+	}
+	@media (max-width: 899px) {
+		.top {
+			grid-template-columns: 1fr auto;
+			grid-template-rows: 52px 44px;
+			padding: 0;
+		}
+		.mark {
+			padding-left: var(--pad);
+		}
+		.kbd-btn {
+			margin-right: var(--pad);
+		}
+		.nav {
+			grid-row: 2;
+			grid-column: 1 / -1;
+			border-top: 1px solid var(--border);
+			padding: 0 calc(var(--pad) - 10px);
+			overflow-x: auto;
+			justify-content: space-between;
+		}
+		.nav a {
+			padding: 11px 10px;
+			white-space: nowrap;
+		}
+		.nav a[aria-current="page"]::after {
+			left: 10px;
+			right: 10px;
+		}
+	}
+	@media (pointer: coarse) {
+		.kbd-btn kbd {
+			display: none;
+		}
+		.kbd-btn {
+			padding: 7px 12px;
+		}
+		.kbd-btn span {
+			margin-right: 0;
+		}
+	}
+</style>

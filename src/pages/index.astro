@@ -1,0 +1,332 @@
+---
+import Hero from "../components/Hero.astro";
+import PostList from "../components/PostList.astro";
+import ProjectIndex from "../components/ProjectIndex.astro";
+import TopicList from "../components/TopicList.astro";
+import { profile, roles } from "../data/cv";
+import { elsewhere, topics } from "../data/site";
+import Base from "../layouts/Base.astro";
+import { getPosts } from "../lib/blog";
+import { yearSpan } from "../lib/format";
+import { getProjectsWithStats } from "../lib/projects";
+
+const projects = await getProjectsWithStats();
+const posts = (await getPosts()).slice(0, 3);
+const recent = roles.slice(0, 4);
+const earlier = roles.slice(4);
+const firstYear = roles.at(-1)?.start.slice(-4);
+---
+
+<Base type="profile">
+	<Hero />
+
+	<ProjectIndex projects={projects} headingLevel={2} title="Index of work">
+		<Fragment slot="tag"><span class="layer-id">L01–L02</span>Firmware · Hardware</Fragment>
+		<p class="work-more mono">
+			<a href="/projects/">All projects<span aria-hidden="true"> →</span></a>
+			<a href={`${profile.links.github}?tab=repositories`}>All repositories on GitHub<span aria-hidden="true"> ↗</span></a>
+		</p>
+	</ProjectIndex>
+
+	<section class="section" id="blog" data-path="~/blog" aria-labelledby="blog-title">
+		<p class="section-tag"><span class="layer-id">L04</span>AI tooling · Notes</p>
+		<header class="section-head">
+			<h2 id="blog-title">Notebook</h2>
+			<p class="section-meta">
+				{
+					posts.length ? (
+						<a href="/blog/">All posts →</a>
+					) : (
+						<>
+							<span>0 posts published</span>
+							<span>{topics.length} topics planned</span>
+						</>
+					)
+				}
+			</p>
+		</header>
+		{
+			posts.length ? (
+				<div class="nb-posts">
+					<PostList posts={posts} />
+				</div>
+			) : (
+				<div class="nb-layout">
+					<div class="nb-intro">
+						<p class="nb-lede">Nothing is published yet. These are the topics the first posts will be filed under.</p>
+						<p class="nb-note mono">
+							Until then, the work shows up on <a href={profile.links.github}>github.com/{profile.handle}</a>. The{" "}
+							<a href="/rss.xml">RSS feed</a> is ready.
+						</p>
+					</div>
+					<TopicList />
+				</div>
+			)
+		}
+	</section>
+
+	<section class="section" id="cv" data-path="~/cv" aria-labelledby="cv-title">
+		<p class="section-tag"><span class="layer-id">L03</span>Backend · Record</p>
+		<header class="section-head">
+			<h2 id="cv-title">Record</h2>
+			<p class="section-meta"><span>10+ years</span><a href="/cv/">Full CV →</a></p>
+		</header>
+		<ol class="jobs">
+			{
+				recent.map((r) => (
+					<li>
+						<span class="job-when mono">{yearSpan(r.start, r.end)}</span>
+						<span class="job-co">
+							{r.company}
+							<span class="job-title mono">{r.title}</span>
+						</span>
+						<span class="job-what">{r.summary}</span>
+					</li>
+				))
+			}
+		</ol>
+		<div class="jobs-more">
+			<p>
+				Earlier, {firstYear}–{earlier[0]?.end.slice(-4)}: {earlier.map((r) => r.company).join(", ")}. MSc, Belarusian National Technical
+				University. English C1; Russian and Belarusian native.
+			</p>
+			<a class="btn btn-primary" href="/cv/">Read the full CV<span aria-hidden="true">→</span></a>
+		</div>
+	</section>
+
+	<section class="section contact" id="contact" data-path="~/contact" aria-labelledby="contact-title">
+		<p class="section-tag"><span class="layer-id">L00</span>Contact</p>
+		<h2 class="contact-title" id="contact-title">Find me where the <em>code</em> is.</h2>
+		<ul class="contact-links">
+			{
+				elsewhere.map((e) => (
+					<li>
+						<a href={e.href} rel={e.href.startsWith("mailto:") ? undefined : "me"}>
+							<span class="cl-k mono">{e.label}</span>
+							<span class="cl-v">{e.short}</span>
+							<span class="cl-a" aria-hidden="true">
+								{e.href.startsWith("mailto:") ? "→" : "↗"}
+							</span>
+						</a>
+					</li>
+				))
+			}
+		</ul>
+	</section>
+</Base>
+
+<script>
+	import { gsap, ScrollTrigger } from "../scripts/motion";
+
+	// Section reveals: headings and rows settle in once. Final state is the authored layout.
+	gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
+		for (const el of gsap.utils.toArray<HTMLElement>(".section-head h2, .contact-title")) {
+			gsap.from(el, { y: 28, opacity: 0, duration: 0.9, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 88%", once: true } });
+		}
+		const rows = ".toc li, .posts li, .jobs li, .contact-links li";
+		gsap.set(rows, { y: 18, opacity: 0 });
+		ScrollTrigger.batch(rows, {
+			start: "top 94%",
+			once: true,
+			onEnter: (els) => gsap.to(els, { y: 0, opacity: 1, duration: 0.6, ease: "power2.out", stagger: 0.06, clearProps: "transform" }),
+		});
+	});
+</script>
+
+<style>
+	.work-more {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 12px 28px;
+		margin: 28px 0 0;
+		font-size: 13px;
+	}
+	.work-more a {
+		color: var(--muted);
+		text-decoration: none;
+		border-bottom: 1px solid var(--border);
+		padding-bottom: 2px;
+	}
+	.work-more a:hover {
+		color: var(--text);
+		border-color: var(--accent);
+	}
+
+	.nb-layout {
+		display: grid;
+		grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+		gap: clamp(24px, 4vw, 64px);
+		padding-top: 32px;
+	}
+	.nb-posts {
+		padding-top: 8px;
+	}
+	.nb-lede {
+		font: 400 clamp(24px, 2.3vw, 32px) / 1.25 var(--serif);
+		letter-spacing: -0.01em;
+		margin: 0 0 20px;
+		max-width: 16em;
+	}
+	.nb-note {
+		font-size: 12px;
+		line-height: 1.7;
+		color: var(--faint);
+		margin: 0;
+		max-width: 40ch;
+	}
+	.nb-note a {
+		color: var(--muted);
+		text-decoration: none;
+		border-bottom: 1px solid var(--border);
+	}
+	.nb-note a:hover {
+		color: var(--text);
+		border-color: var(--accent);
+	}
+
+	.jobs {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	.jobs li {
+		display: grid;
+		grid-template-columns: 140px minmax(0, 4fr) minmax(0, 6fr);
+		gap: 24px;
+		align-items: baseline;
+		padding: 18px 0;
+		border-bottom: 1px solid var(--border);
+	}
+	.job-when {
+		font-size: 12.5px;
+		color: var(--faint);
+		font-variant-numeric: tabular-nums;
+	}
+	.jobs li:first-child .job-when {
+		color: var(--accent);
+	}
+	.job-co {
+		font: 400 26px/1.15 var(--serif);
+		letter-spacing: -0.015em;
+	}
+	.job-title {
+		display: block;
+		margin-top: 4px;
+		font-size: 12px;
+		letter-spacing: 0;
+		color: var(--faint);
+	}
+	.job-what {
+		color: var(--muted);
+		font-size: 15px;
+	}
+	.jobs-more {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 32px;
+		margin: 26px 0 0;
+		color: var(--faint);
+		font-size: 14px;
+	}
+	.jobs-more p {
+		margin: 0;
+		max-width: 60em;
+	}
+	.jobs-more .btn {
+		flex: none;
+	}
+
+	.contact {
+		padding-bottom: clamp(56px, 8vh, 96px);
+	}
+	.contact-title {
+		font: 340 clamp(44px, 6.4vw, 104px) / 1 var(--serif);
+		font-variation-settings: "opsz" 72;
+		letter-spacing: -0.035em;
+		margin: 0 0 clamp(32px, 5vh, 56px);
+		max-width: 12em;
+	}
+	.contact-title em {
+		color: var(--accent);
+		font-weight: 300;
+	}
+	.contact-links {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		border-top: 1px solid var(--text);
+	}
+	.contact-links a {
+		display: grid;
+		grid-template-columns: 140px minmax(0, 1fr) auto;
+		align-items: baseline;
+		gap: 16px;
+		padding: 20px 0;
+		border-bottom: 1px solid var(--border);
+		text-decoration: none;
+		transition:
+			padding 0.35s var(--ease),
+			color 0.2s;
+	}
+	.cl-k {
+		font-size: 12px;
+		color: var(--faint);
+	}
+	.cl-v {
+		font: 400 clamp(22px, 2.4vw, 34px) / 1.15 var(--serif);
+		letter-spacing: -0.015em;
+		overflow-wrap: anywhere;
+	}
+	.cl-a {
+		color: var(--faint);
+		font-size: 20px;
+		transition:
+			color 0.2s,
+			transform 0.35s var(--ease);
+	}
+	.contact-links a:hover .cl-v,
+	.contact-links a:focus-visible .cl-v {
+		color: var(--accent);
+	}
+	.contact-links a:hover .cl-a {
+		color: var(--accent);
+		transform: translate(3px, -3px);
+	}
+
+	@media (max-width: 1023px) {
+		.nb-layout {
+			grid-template-columns: 1fr;
+		}
+		.jobs li {
+			grid-template-columns: 110px minmax(0, 1fr);
+		}
+		.job-what {
+			grid-column: 2;
+		}
+	}
+	@media (max-width: 720px) {
+		.jobs li {
+			grid-template-columns: 1fr;
+			gap: 4px;
+		}
+		.job-what {
+			grid-column: 1;
+		}
+		.job-co {
+			font-size: 23px;
+		}
+		.jobs-more {
+			flex-direction: column;
+			align-items: flex-start;
+			gap: 18px;
+		}
+		.contact-links a {
+			grid-template-columns: minmax(0, 1fr) auto;
+			gap: 6px 12px;
+		}
+		.cl-k {
+			grid-column: 1 / -1;
+		}
+	}
+</style>

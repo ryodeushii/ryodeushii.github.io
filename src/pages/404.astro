@@ -1,0 +1,86 @@
+---
+import { pages } from "../data/site";
+import Base from "../layouts/Base.astro";
+---
+
+<Base title="Not found" description="This page does not exist.">
+	<section class="nf wrap" data-path="~/404">
+		<p class="code mono">404 · no such path</p>
+		<h1>Nothing on this <em>layer</em>.</h1>
+		<p class="lede">The page you asked for does not exist, or it moved when the site was rebuilt.</p>
+		<ul class="links">
+			{
+				pages.map((p) => (
+					<li>
+						<a href={p.href}>
+							<span class="mono">{p.href}</span>
+							<span class="t">{p.label}</span>
+						</a>
+					</li>
+				))
+			}
+		</ul>
+		<p class="hint mono js-only hide-touch">Or press <kbd data-mod>Ctrl</kbd><kbd>K</kbd> to search.</p>
+	</section>
+</Base>
+
+<style>
+	.nf {
+		padding-top: clamp(56px, 10vw, 140px);
+		padding-bottom: 40px;
+	}
+	.code {
+		margin: 0 0 24px;
+		font-size: 12px;
+		color: var(--accent);
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+	}
+	h1 {
+		margin: 0;
+		font: 330 clamp(52px, 9vw, 140px) / 0.95 var(--serif);
+		font-variation-settings: "opsz" 72;
+		letter-spacing: -0.04em;
+		max-width: 10em;
+	}
+	h1 em {
+		color: var(--accent);
+		font-weight: 300;
+	}
+	.lede {
+		margin: 28px 0 0;
+		max-width: 44ch;
+		color: var(--muted);
+		font-size: 18px;
+	}
+	.links {
+		list-style: none;
+		margin: 48px 0 0;
+		padding: 0;
+		max-width: 640px;
+		border-top: 1px solid var(--text);
+	}
+	.links a {
+		display: grid;
+		grid-template-columns: 120px 1fr;
+		align-items: baseline;
+		padding: 14px 0;
+		border-bottom: 1px solid var(--border);
+		text-decoration: none;
+	}
+	.links .mono {
+		font-size: 12px;
+		color: var(--faint);
+	}
+	.t {
+		font: 400 24px/1.2 var(--serif);
+	}
+	.links a:hover .t {
+		color: var(--accent);
+	}
+	.hint {
+		margin: 24px 0 0;
+		font-size: 12px;
+		color: var(--faint);
+	}
+</style>

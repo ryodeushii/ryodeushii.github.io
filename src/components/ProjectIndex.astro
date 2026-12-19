@@ -1,0 +1,490 @@
+---
+import { figureCaptions } from "../lib/figures";
+import { formatDate, plural } from "../lib/format";
+import { lede, type ProjectWithStats } from "../lib/projects";
+
+interface Props {
+	projects: ProjectWithStats[];
+	/** The index heading is the page h1 on /projects/ and an h2 on the home page. */
+	headingLevel: 1 | 2;
+	title: string;
+	path?: string;
+}
+
+const { projects, headingLevel, title, path = "~/projects" } = Astro.props;
+const Heading = headingLevel === 1 ? "h1" : "h2";
+const RowHeading = headingLevel === 1 ? "h2" : "h3";
+---
+
+<section class="section work" id="projects" data-path={path} aria-labelledby="work-title">
+	{
+		Astro.slots.has("tag") && (
+			<p class="section-tag">
+				<slot name="tag" />
+			</p>
+		)
+	}
+	<header class="section-head">
+		<Heading id="work-title">{title}</Heading>
+		<p class="section-meta">
+			<span>{String(projects.length).padStart(2, "0")} entries</span>
+			<span class="js-only hide-touch">hover, focus or <kbd>j</kbd><kbd>k</kbd> to preview</span>
+		</p>
+	</header>
+
+	<div class="work-layout">
+		<ol class="index">
+			{
+				projects.map((p) => {
+					const d = p.entry.data;
+					const s = p.stats;
+					const caption = figureCaptions[d.figure];
+					return (
+						<li class="row" data-path={`~/projects/${p.num}-${p.name}`}>
+							<span class="row-num mono" aria-hidden="true">
+								{p.num}
+							</span>
+							<div class="row-body">
+								<RowHeading class="row-title">
+									<a href={p.href} class="row-link">
+										{d.title}
+									</a>
+								</RowHeading>
+								<p class="row-desc">{d.tagline}</p>
+								<p class="row-tags mono">
+									{d.stack.map((t) => (
+										<span>{t}</span>
+									))}
+									{s && <span>{plural(s.stars, "star", "stars")}</span>}
+									{s && <span>{plural(s.forks, "fork", "forks")}</span>}
+									{s?.latestRelease && <span>release {s.latestRelease.tag}</span>}
+									{!d.published && <span class="pending">repo not public yet</span>}
+								</p>
+								<p class="row-links mono">
+									<a href={p.href}>
+										Details<span aria-hidden="true"> →</span>
+									</a>
+									{p.repoUrl && (
+										<a href={p.repoUrl}>
+											Repo<span aria-hidden="true"> ↗</span>
+										</a>
+									)}
+									{d.demo && (
+										<a href={d.demo}>
+											Live app<span aria-hidden="true"> ↗</span>
+										</a>
+									)}
+									{s?.latestRelease && p.releasesUrl && (
+										<a href={p.releasesUrl}>
+											Releases<span aria-hidden="true"> ↗</span>
+										</a>
+									)}
+								</p>
+								<figure class="row-fig js-only">
+									<div class="fig-box">
+										<canvas data-fig={d.figure} aria-hidden="true" />
+									</div>
+									<figcaption class="mono">{caption}</figcaption>
+								</figure>
+							</div>
+							<template class="row-layer">
+								<div class="pv">
+									<div class="pv-head">
+										<span class="pv-num">{p.num}</span>
+										<b>{p.name}</b>
+										<span class="pv-right">{d.published ? `github.com/${d.repo}` : "private for now"}</span>
+									</div>
+									<div class="pv-fig">
+										<canvas data-fig={d.figure} />
+										<span class="pv-cap">{caption}</span>
+									</div>
+									<dl class="pv-meta">
+										<div>
+											<dt>Stack</dt>
+											<dd>{d.stack.join(" · ")}</dd>
+										</div>
+										<div>
+											<dt>GitHub</dt>
+											<dd>{s ? `${plural(s.stars, "star", "stars")} · ${plural(s.forks, "fork", "forks")}` : "Not public yet"}</dd>
+										</div>
+										<div>
+											<dt>{s?.latestRelease ? "Latest release" : "Last push"}</dt>
+											<dd>{s ? (s.latestRelease?.tag ?? formatDate(s.pushedAt)) : "—"}</dd>
+										</div>
+									</dl>
+									<p class="pv-note">{lede(p.entry)}</p>
+								</div>
+							</template>
+						</li>
+					);
+				})
+			}
+		</ol>
+
+		<aside class="preview js-only" aria-hidden="true">
+			<div class="preview-stack" data-preview-stack></div>
+		</aside>
+	</div>
+	<slot />
+</section>
+
+<script>
+	import { mountFigures } from "../scripts/figures";
+
+	const rows = Array.from(document.querySelectorAll<HTMLLIElement>(".index .row"));
+	const stack = document.querySelector<HTMLElement>("[data-preview-stack]");
+	const desktop = matchMedia("(min-width: 1024px)");
+	const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+	let active: HTMLLIElement | null = null;
+
+	const announce = (row: HTMLLIElement) => document.dispatchEvent(new CustomEvent("statuspath", { detail: row.dataset.path }));
+
+	function showLayer(row: HTMLLIElement) {
+		const tpl = row.querySelector<HTMLTemplateElement>("template.row-layer");
+		const layer = tpl?.content.firstElementChild?.cloneNode(true) as HTMLElement | undefined;
+		if (!stack || !layer) return;
+		const animate = !reduceMotion.matches;
+		if (animate) layer.classList.add("is-enter");
+		stack.appendChild(layer);
+		document.fonts.ready.then(() => mountFigures(layer));
+		const layers = Array.from(stack.children);
+		layers.forEach((l, i) => {
+			const fromTop = layers.length - 1 - i;
+			l.classList.toggle("is-back", fromTop === 1);
+			l.classList.toggle("is-gone", fromTop >= 2);
+			if (fromTop >= 3 || (!animate && fromTop >= 2)) l.remove();
+		});
+		if (animate) {
+			layer.getBoundingClientRect();
+			requestAnimationFrame(() => layer.classList.remove("is-enter"));
+			setTimeout(() => {
+				for (const l of stack.querySelectorAll(".is-gone")) l.remove();
+			}, 700);
+		}
+	}
+
+	function activate(row: HTMLLIElement | undefined, user = true) {
+		if (!row || row === active) return;
+		for (const r of rows) r.classList.toggle("is-active", r === row);
+		active = row;
+		if (user) announce(row);
+		if (desktop.matches) showLayer(row);
+	}
+
+	for (const row of rows) {
+		row.addEventListener("pointerenter", (e) => {
+			if (e.pointerType === "mouse") activate(row);
+		});
+		row.addEventListener("focusin", () => activate(row));
+	}
+
+	desktop.addEventListener("change", () => {
+		if (!desktop.matches) return;
+		if (!active) activate(rows[0], false);
+		else if (stack && !stack.childElementCount) showLayer(active);
+	});
+
+	const typing = (el: Element | null) =>
+		el instanceof HTMLElement && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+	document.addEventListener("keydown", (e) => {
+		if (e.key !== "j" && e.key !== "k") return;
+		if (e.ctrlKey || e.metaKey || e.altKey || typing(document.activeElement) || document.querySelector("dialog[open]")) return;
+		e.preventDefault();
+		const i = active ? rows.indexOf(active) : -1;
+		const next = rows[Math.max(0, Math.min(rows.length - 1, i + (e.key === "j" ? 1 : -1)))];
+		next.querySelector<HTMLAnchorElement>(".row-link")?.focus({ preventScroll: true });
+		activate(next);
+		next.scrollIntoView({ block: "nearest", behavior: reduceMotion.matches ? "auto" : "smooth" });
+	});
+
+	// Canvas labels use Geist Mono, so draw only once the fonts are in.
+	document.fonts.ready.then(() => {
+		if (desktop.matches && !active) activate(rows[0], false);
+		mountFigures(document.querySelector(".index") ?? document);
+	});
+</script>
+
+<style>
+	.work-layout {
+		display: grid;
+		grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+		gap: clamp(24px, 3vw, 48px);
+	}
+	:global(html:not(.js)) .work-layout {
+		grid-template-columns: 1fr;
+	}
+	.index {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	.row {
+		position: relative;
+		display: grid;
+		grid-template-columns: 56px minmax(0, 1fr);
+		gap: 8px;
+		padding: 26px 0 24px;
+		border-bottom: 1px solid var(--border);
+	}
+	.row::before {
+		content: "";
+		position: absolute;
+		left: -14px;
+		top: 26px;
+		bottom: 24px;
+		width: 2px;
+		background: var(--accent);
+		transform: scaleY(0);
+		transform-origin: top;
+		transition: transform 0.35s var(--ease);
+	}
+	.row.is-active::before {
+		transform: scaleY(1);
+	}
+	.row-num {
+		font-size: 13px;
+		color: var(--faint);
+		padding-top: 14px;
+		transition: color 0.25s;
+	}
+	.row.is-active .row-num {
+		color: var(--accent);
+	}
+	.row-title {
+		margin: 0;
+		font: 360 clamp(34px, 3.9vw, 58px) / 1.02 var(--serif);
+		font-variation-settings: "opsz" 60;
+		letter-spacing: -0.025em;
+		overflow-wrap: anywhere;
+		text-wrap: balance;
+	}
+	.row-link {
+		text-decoration: none;
+		transition: color 0.25s;
+	}
+	.row-link::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+	}
+	.row-link:focus-visible {
+		outline: none;
+	}
+	.row:has(.row-link:focus-visible) {
+		outline: 2px solid var(--accent);
+		outline-offset: 6px;
+		border-radius: 2px;
+	}
+	.row-desc {
+		margin: 10px 0 0;
+		color: var(--muted);
+		font-size: 15.5px;
+		max-width: 40em;
+	}
+	.row-tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px 16px;
+		margin: 14px 0 0;
+		font-size: 12px;
+		color: var(--faint);
+	}
+	.pending {
+		border: 1px dashed var(--border-strong);
+		border-radius: 4px;
+		padding: 0 6px;
+	}
+	.row-links {
+		position: relative;
+		z-index: 1;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px 20px;
+		margin: 14px 0 0;
+		font-size: 12.5px;
+	}
+	.row-links a {
+		color: var(--text);
+		text-decoration: none;
+		border-bottom: 1px solid #4a443d;
+		padding-bottom: 1px;
+		transition:
+			border-color 0.2s,
+			color 0.2s;
+	}
+	.row-links a:hover {
+		color: var(--accent);
+		border-color: var(--accent);
+	}
+	.row-fig {
+		display: none;
+		margin: 18px 0 0;
+	}
+
+	/* Desktop with JS: rows read compact, the active row lights up. */
+	@media (min-width: 1024px) {
+		:global(.js) .row-desc {
+			transition: color 0.25s;
+		}
+		:global(.js) .row:not(.is-active) .row-desc {
+			color: var(--faint);
+		}
+		:global(.js) .index:hover .row:not(.is-active) .row-title,
+		:global(.js) .index:focus-within .row:not(.is-active) .row-title {
+			color: var(--faint);
+		}
+		:global(.js) .row-title {
+			transition: color 0.25s;
+		}
+	}
+
+	.preview {
+		position: relative;
+	}
+	.preview-stack {
+		position: sticky;
+		top: calc(var(--head) + 24px);
+		height: min(600px, calc(100vh - var(--head) - 48px - var(--bar)));
+		margin-top: 26px;
+	}
+	.pv {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		flex-direction: column;
+		background: var(--surface);
+		border: 1px solid var(--border);
+		border-radius: 10px;
+		overflow: hidden;
+		transition:
+			transform 0.55s var(--ease),
+			opacity 0.45s var(--ease);
+		transform-origin: 50% 0;
+	}
+	.pv:global(.is-enter) {
+		transform: translate(28px, 10px);
+		opacity: 0;
+	}
+	.pv:global(.is-back) {
+		transform: translate(-18px, -16px) scale(0.965);
+		opacity: 0.38;
+	}
+	.pv:global(.is-gone) {
+		transform: translate(-30px, -28px) scale(0.93);
+		opacity: 0;
+	}
+	.pv-head {
+		display: flex;
+		align-items: baseline;
+		gap: 12px;
+		padding: 14px 18px;
+		border-bottom: 1px solid var(--border);
+		font: 400 12px/1 var(--mono);
+		color: var(--faint);
+	}
+	.pv-head b {
+		font-weight: 500;
+		color: var(--text);
+	}
+	.pv-num {
+		color: var(--accent);
+	}
+	.pv-right {
+		margin-left: auto;
+	}
+	.pv-fig {
+		position: relative;
+		flex: 1;
+		min-height: 0;
+		background: var(--bg);
+		border-bottom: 1px solid var(--border);
+	}
+	.pv-fig canvas,
+	.fig-box canvas {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		display: block;
+	}
+	.pv-cap {
+		position: absolute;
+		left: 14px;
+		bottom: 10px;
+		font: 400 11px/1 var(--mono);
+		color: var(--faint);
+		background: var(--bg);
+		padding: 2px 4px 2px 0;
+	}
+	.pv-meta {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		margin: 0;
+	}
+	.pv-meta div {
+		padding: 14px 18px;
+		border-right: 1px solid var(--border);
+	}
+	.pv-meta div:last-child {
+		border-right: 0;
+	}
+	.pv-meta dt {
+		font: 400 11px/1 var(--mono);
+		color: var(--faint);
+		margin-bottom: 8px;
+	}
+	.pv-meta dd {
+		margin: 0;
+		font-size: 14px;
+		line-height: 1.35;
+	}
+	.pv-note {
+		padding: 14px 18px;
+		border-top: 1px solid var(--border);
+		font: italic 400 16px/1.45 var(--serif);
+		color: var(--muted);
+		margin: 0;
+	}
+
+	@media (max-width: 1023px) {
+		.work-layout {
+			grid-template-columns: 1fr;
+		}
+		.preview {
+			display: none;
+		}
+		:global(.js) .row-fig {
+			display: block;
+		}
+		.fig-box {
+			position: relative;
+			height: 190px;
+			border: 1px solid var(--border);
+			border-radius: 8px;
+			background: var(--surface);
+			overflow: hidden;
+		}
+		.row-fig figcaption {
+			margin-top: 8px;
+			font-size: 11px;
+			color: var(--faint);
+		}
+	}
+	@media (max-width: 720px) {
+		.row {
+			grid-template-columns: 34px minmax(0, 1fr);
+			padding: 22px 0;
+		}
+		.row::before {
+			left: -10px;
+		}
+		.row-num {
+			padding-top: 10px;
+			font-size: 12px;
+		}
+		.row-title {
+			font-size: 32px;
+		}
+	}
+</style>

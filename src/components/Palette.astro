@@ -1,0 +1,407 @@
+---
+import { elsewhere, pages, topics } from "../data/site";
+import { getPosts } from "../lib/blog";
+import { getProjects } from "../lib/projects";
+
+interface Item {
+	k: string;
+	t: string;
+	d: string;
+	href: string;
+	kw?: string;
+}
+
+const projects = await getProjects();
+const posts = await getPosts();
+
+const groups: { name: string; items: Item[] }[] = [
+	{
+		name: "Projects",
+		items: projects.map((p) => ({
+			k: p.num,
+			t: p.entry.data.title,
+			d: p.name,
+			href: p.href,
+			kw: `${p.entry.data.tagline} ${p.entry.data.stack.join(" ")}`,
+		})),
+	},
+	{
+		name: "Pages",
+		items: [
+			...pages.map((p) => ({ k: "§", t: p.label, d: p.note, href: p.href })),
+			{ k: "§", t: "Contact", d: "links and email", href: "/#contact" },
+			{ k: "§", t: "RSS feed", d: "rss.xml", href: "/rss.xml" },
+		],
+	},
+	{
+		name: "Repositories and apps",
+		items: projects.flatMap((p) => {
+			const out: Item[] = [];
+			if (p.repoUrl)
+				out.push({
+					k: "↗",
+					t: p.name,
+					d: "repository",
+					href: p.repoUrl,
+					kw: "repo github source",
+				});
+			if (p.entry.data.demo)
+				out.push({
+					k: "↗",
+					t: `${p.name} · live app`,
+					d: p.entry.data.demo.replace("https://", ""),
+					href: p.entry.data.demo,
+					kw: "demo live app",
+				});
+			return out;
+		}),
+	},
+	{
+		name: "Posts",
+		items: posts.map((post) => ({
+			k: "¶",
+			t: post.data.title,
+			d: post.data.pubDate.toISOString().slice(0, 10),
+			href: `/blog/${post.id}/`,
+			kw: post.data.tags.join(" "),
+		})),
+	},
+	{
+		name: "Blog topics",
+		items: posts.length
+			? []
+			: topics.map((t) => ({
+					k: t.n,
+					t: t.title,
+					d: "no posts yet",
+					href: "/blog/",
+					kw: "blog topic",
+				})),
+	},
+	{
+		name: "Elsewhere",
+		items: elsewhere.map((e) => ({
+			k: "↗",
+			t: e.label,
+			d: e.short,
+			href: e.href,
+			kw: "contact social",
+		})),
+	},
+].filter((g) => g.items.length);
+
+let i = 0;
+---
+
+<dialog class="palette no-print" id="palette" aria-label="Command palette">
+	<div class="pal-search">
+		<label for="pal-input" class="visually-hidden">Search projects, pages and links</label>
+		<input
+			id="pal-input"
+			type="text"
+			autocomplete="off"
+			spellcheck="false"
+			placeholder="Search projects, pages, links…"
+			role="combobox"
+			aria-expanded="true"
+			aria-controls="pal-list"
+			aria-autocomplete="list"
+		/>
+		<kbd class="pal-esc">Esc</kbd>
+	</div>
+	<ul class="pal-list" id="pal-list" role="listbox" aria-label="Destinations">
+		{
+			groups.map((g) => (
+				<>
+					<li class="pal-group" role="presentation">
+						{g.name}
+					</li>
+					{g.items.map((it) => (
+						<li class="pal-item" role="option" id={`pal-o${i++}`} aria-selected="false" data-href={it.href} data-kw={`${it.d} ${it.kw ?? ""} ${g.name}`}>
+							<span class="pi-k">{it.k}</span>
+							<span class="pi-t" data-t={it.t}>
+								{it.t}
+							</span>
+							<span class="pi-d">{it.d}</span>
+						</li>
+					))}
+				</>
+			))
+		}
+		<li class="pal-empty" role="presentation" hidden>No match</li>
+	</ul>
+	<div class="pal-foot mono">
+		<span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>↵</kbd> open</span><span class="pal-count" data-pal-count></span>
+	</div>
+</dialog>
+
+<script>
+	const dlg = document.getElementById("palette") as HTMLDialogElement;
+	const input = document.getElementById("pal-input") as HTMLInputElement;
+	const list = document.getElementById("pal-list") as HTMLUListElement;
+	const count = dlg.querySelector<HTMLElement>("[data-pal-count]");
+	const empty = list.querySelector<HTMLLIElement>(".pal-empty");
+	const original = Array.from(list.children) as HTMLLIElement[];
+	const items = original.filter((li) => li.classList.contains("pal-item"));
+	const groups = original.filter((li) => li.classList.contains("pal-group"));
+	let results: HTMLLIElement[] = items;
+	let sel = 0;
+	let returnFocus: Element | null = null;
+
+	function score(li: HTMLLIElement, q: string) {
+		if (!q) return 1;
+		const t = (li.querySelector<HTMLElement>(".pi-t")?.dataset.t ?? "").toLowerCase();
+		if (t.startsWith(q)) return 100 - t.length * 0.1;
+		const ti = t.indexOf(q);
+		if (ti >= 0) return 70 - ti;
+		if ((li.dataset.kw ?? "").toLowerCase().includes(q)) return 40;
+		// Subsequence match on the title.
+		let j = 0;
+		for (let i = 0; i < t.length && j < q.length; i++) if (t[i] === q[j]) j++;
+		return j === q.length ? 20 - t.length * 0.05 : 0;
+	}
+
+	function highlight(li: HTMLLIElement, q: string) {
+		const el = li.querySelector<HTMLElement>(".pi-t");
+		if (!el) return;
+		const t = el.dataset.t ?? "";
+		const at = q ? t.toLowerCase().indexOf(q) : -1;
+		if (at < 0) {
+			el.textContent = t;
+			return;
+		}
+		const hit = document.createElement("mark");
+		hit.textContent = t.slice(at, at + q.length);
+		el.replaceChildren(t.slice(0, at), hit, t.slice(at + q.length));
+	}
+
+	function render() {
+		const q = input.value.trim().toLowerCase();
+		if (!q) {
+			results = items;
+			list.replaceChildren(...original);
+		} else {
+			const scored = items.map((li) => ({ li, s: score(li, q) })).filter((r) => r.s > 0);
+			scored.sort((a, b) => b.s - a.s);
+			results = scored.map((r) => r.li);
+			list.replaceChildren(...results, ...(empty ? [empty] : []));
+		}
+		for (const g of groups) g.hidden = q !== "";
+		for (const li of items) highlight(li, q);
+		if (empty) empty.hidden = results.length > 0;
+		if (count) count.textContent = `${results.length} of ${items.length}`;
+		sel = 0;
+		mark(false);
+	}
+
+	function mark(scroll = true) {
+		for (const li of items) li.setAttribute("aria-selected", "false");
+		const cur = results[sel];
+		if (!cur) {
+			input.removeAttribute("aria-activedescendant");
+			return;
+		}
+		cur.setAttribute("aria-selected", "true");
+		input.setAttribute("aria-activedescendant", cur.id);
+		if (scroll) cur.scrollIntoView({ block: "nearest" });
+	}
+
+	function open() {
+		if (dlg.open) {
+			input.select();
+			return;
+		}
+		returnFocus = document.activeElement;
+		input.value = "";
+		render();
+		dlg.showModal();
+		input.focus();
+	}
+
+	function go(li: HTMLLIElement | undefined, newTab: boolean) {
+		const href = li?.dataset.href;
+		if (!href) return;
+		returnFocus = null;
+		dlg.close();
+		if (newTab || /^https?:/.test(href)) window.open(href, "_blank", "noopener");
+		else location.href = href;
+	}
+
+	dlg.addEventListener("close", () => {
+		if (returnFocus instanceof HTMLElement && document.contains(returnFocus)) returnFocus.focus({ preventScroll: true });
+	});
+	dlg.addEventListener("click", (e) => {
+		if (e.target === dlg) dlg.close();
+	});
+	input.addEventListener("input", () => {
+		render();
+		list.scrollTop = 0;
+	});
+	input.addEventListener("keydown", (e) => {
+		const n = results.length;
+		if (e.key === "ArrowDown" || (e.ctrlKey && e.key === "n")) {
+			e.preventDefault();
+			if (n) sel = (sel + 1) % n;
+			mark();
+		} else if (e.key === "ArrowUp" || (e.ctrlKey && e.key === "p")) {
+			e.preventDefault();
+			if (n) sel = (sel - 1 + n) % n;
+			mark();
+		} else if (e.key === "Enter") {
+			e.preventDefault();
+			go(results[sel], e.metaKey || e.ctrlKey);
+		}
+	});
+	list.addEventListener("pointermove", (e) => {
+		const li = (e.target as Element).closest<HTMLLIElement>(".pal-item");
+		const at = li ? results.indexOf(li) : -1;
+		if (at >= 0 && at !== sel) {
+			sel = at;
+			mark(false);
+		}
+	});
+	list.addEventListener("click", (e) => {
+		const li = (e.target as Element).closest<HTMLLIElement>(".pal-item");
+		if (li) go(li, e.metaKey || e.ctrlKey);
+	});
+	for (const b of document.querySelectorAll("[data-palette-open]")) b.addEventListener("click", open);
+
+	const typing = (el: Element | null) =>
+		el instanceof HTMLElement && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+	document.addEventListener("keydown", (e) => {
+		if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+			e.preventDefault();
+			if (dlg.open) dlg.close();
+			else open();
+			return;
+		}
+		if (e.key === "/" && !dlg.open && !typing(document.activeElement) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+			e.preventDefault();
+			open();
+		}
+	});
+</script>
+
+<style>
+	.palette {
+		width: min(640px, calc(100vw - 32px));
+		margin: 14vh auto auto;
+		padding: 0;
+		background: var(--raised);
+		color: var(--text);
+		border: 1px solid #34302b;
+		border-radius: 12px;
+		box-shadow:
+			0 30px 80px rgba(0, 0, 0, 0.55),
+			0 0 0 1px rgba(0, 0, 0, 0.4);
+		overflow: hidden;
+	}
+	.palette::backdrop {
+		background: rgba(8, 7, 6, 0.62);
+	}
+	.palette[open] {
+		animation: pal-in 0.22s var(--ease);
+	}
+	@keyframes pal-in {
+		from {
+			opacity: 0;
+			transform: translateY(-8px) scale(0.985);
+		}
+	}
+	.pal-search {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		padding: 0 16px;
+		border-bottom: 1px solid var(--border);
+	}
+	.pal-search input {
+		flex: 1;
+		min-width: 0;
+		background: none;
+		border: 0;
+		outline: 0;
+		color: var(--text);
+		font: 400 19px/1 var(--serif);
+		padding: 18px 0;
+	}
+	.pal-search input::placeholder {
+		color: var(--faint);
+	}
+	.pal-list {
+		list-style: none;
+		margin: 0;
+		padding: 6px;
+		max-height: min(420px, 52vh);
+		overflow-y: auto;
+	}
+	.pal-group {
+		font: 400 11px/1 var(--mono);
+		color: var(--faint);
+		padding: 12px 10px 6px;
+	}
+	.pal-item {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		padding: 10px;
+		border-radius: 7px;
+		cursor: pointer;
+		border-left: 2px solid transparent;
+	}
+	.pi-k {
+		font: 400 11px/1 var(--mono);
+		color: var(--faint);
+		width: 26px;
+		flex: none;
+	}
+	.pi-t {
+		font-size: 14.5px;
+	}
+	.pi-t :global(mark) {
+		background: none;
+		color: var(--accent);
+	}
+	.pi-d {
+		margin-left: auto;
+		font: 400 11.5px/1.2 var(--mono);
+		color: var(--faint);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		max-width: 48%;
+	}
+	.pal-item[aria-selected="true"] {
+		background: var(--accent-soft);
+		border-left-color: var(--accent);
+	}
+	.pal-item[aria-selected="true"] .pi-d {
+		color: var(--muted);
+	}
+	.pal-empty {
+		padding: 28px 12px;
+		color: var(--faint);
+		font: 400 13px var(--mono);
+		text-align: center;
+	}
+	.pal-foot {
+		display: flex;
+		gap: 18px;
+		padding: 10px 16px;
+		border-top: 1px solid var(--border);
+		font-size: 11px;
+		color: var(--faint);
+	}
+	.pal-foot kbd {
+		height: 18px;
+		min-width: 18px;
+		font-size: 10px;
+		margin-right: 4px;
+	}
+	.pal-count {
+		margin-left: auto;
+	}
+	[hidden] {
+		display: none !important;
+	}
+</style>

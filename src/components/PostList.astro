@@ -1,0 +1,88 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { formatDate } from "../lib/format";
+
+interface Props {
+	posts: CollectionEntry<"blog">[];
+	headingLevel?: 2 | 3;
+}
+
+const { posts, headingLevel = 3 } = Astro.props;
+const H = headingLevel === 2 ? "h2" : "h3";
+---
+
+<ol class="posts">
+	{
+		posts.map((post) => (
+			<li>
+				<time class="mono" datetime={post.data.pubDate.toISOString()}>
+					{formatDate(post.data.pubDate)}
+				</time>
+				<div>
+					<H class="post-title">
+						<a href={`/blog/${post.id}/`}>{post.data.title}</a>
+					</H>
+					<p class="post-desc">{post.data.description}</p>
+					{post.data.tags.length > 0 && <p class="post-tags mono">{post.data.tags.join(" · ")}</p>}
+				</div>
+			</li>
+		))
+	}
+</ol>
+
+<style>
+	.posts {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	.posts li {
+		position: relative;
+		display: grid;
+		grid-template-columns: 140px minmax(0, 1fr);
+		gap: 8px 24px;
+		padding: 22px 0;
+		border-bottom: 1px solid var(--border);
+	}
+	time {
+		font-size: 12.5px;
+		color: var(--faint);
+		padding-top: 8px;
+		font-variant-numeric: tabular-nums;
+	}
+	.post-title {
+		margin: 0;
+		font: 400 clamp(24px, 2.4vw, 32px) / 1.15 var(--serif);
+		letter-spacing: -0.015em;
+	}
+	.post-title a {
+		text-decoration: none;
+	}
+	.post-title a::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+	}
+	.posts li:hover .post-title,
+	.posts li:focus-within .post-title {
+		color: var(--accent);
+	}
+	.post-desc {
+		margin: 8px 0 0;
+		color: var(--muted);
+		max-width: 60ch;
+	}
+	.post-tags {
+		margin: 10px 0 0;
+		font-size: 12px;
+		color: var(--faint);
+	}
+	@media (max-width: 720px) {
+		.posts li {
+			grid-template-columns: 1fr;
+		}
+		time {
+			padding-top: 0;
+		}
+	}
+</style>

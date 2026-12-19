@@ -1,0 +1,236 @@
+---
+import { type CollectionEntry, render } from "astro:content";
+import { profile } from "../../data/cv";
+import Base from "../../layouts/Base.astro";
+import { getPosts } from "../../lib/blog";
+import { formatDate } from "../../lib/format";
+
+export async function getStaticPaths() {
+	const posts = await getPosts();
+	return posts.map((post, i) => ({
+		params: { id: post.id },
+		props: { post, newer: posts[i - 1], older: posts[i + 1] },
+	}));
+}
+
+interface Props {
+	post: CollectionEntry<"blog">;
+	newer?: CollectionEntry<"blog">;
+	older?: CollectionEntry<"blog">;
+}
+
+const { post, newer, older } = Astro.props;
+const { title, description, pubDate, updatedDate, tags, draft } = post.data;
+const { Content, headings } = await render(post);
+const words = (post.body ?? "").split(/\s+/).filter(Boolean).length;
+const minutes = Math.max(1, Math.round(words / 230));
+const toc = headings.filter((h) => h.depth === 2);
+---
+
+<Base title={title} description={description} type="article" published={pubDate}>
+	<article class="post wrap" data-path={`~/blog/${post.id}`}>
+		<header class="post-head">
+			<p class="meta mono">
+				<a href="/blog/">Notebook</a>
+				<span aria-hidden="true">/</span>
+				<time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+				{
+					updatedDate && (
+						<span>
+							updated <time datetime={updatedDate.toISOString()}>{formatDate(updatedDate)}</time>
+						</span>
+					)
+				}
+				<span>{minutes} min read</span>
+				{draft && <span class="draft">draft</span>}
+			</p>
+			<h1>{title}</h1>
+			<p class="dek">{description}</p>
+			{tags.length > 0 && <p class="tags mono">{tags.join(" · ")}</p>}
+		</header>
+
+		<div class="post-grid">
+			{
+				toc.length > 2 && (
+					<nav class="toc mono" aria-label="On this page">
+						<p>On this page</p>
+						<ol>
+							{toc.map((h) => (
+								<li>
+									<a href={`#${h.slug}`}>{h.text}</a>
+								</li>
+							))}
+						</ol>
+					</nav>
+				)
+			}
+			<div class="prose">
+				<Content />
+			</div>
+		</div>
+
+		<footer class="post-foot">
+			<p class="by mono">
+				Written by {profile.name}. Comments and corrections: <a href={`mailto:${profile.email}`}>{profile.email}</a>
+			</p>
+			<nav class="pn" aria-label="More posts">
+				{
+					older ? (
+						<a href={`/blog/${older.id}/`} rel="prev">
+							<span class="mono">← Older</span>
+							<span class="pn-title">{older.data.title}</span>
+						</a>
+					) : (
+						<span />
+					)
+				}
+				{
+					newer && (
+						<a class="pn-next" href={`/blog/${newer.id}/`} rel="next">
+							<span class="mono">Newer →</span>
+							<span class="pn-title">{newer.data.title}</span>
+						</a>
+					)
+				}
+			</nav>
+		</footer>
+	</article>
+</Base>
+
+<style>
+	.post {
+		padding-top: clamp(40px, 6vw, 80px);
+	}
+	/* Same font as .prose so 68ch lines up with the body column. */
+	.post-head,
+	.post-foot {
+		max-width: 68ch;
+		margin-inline: auto;
+		font: 400 19px/1.55 var(--serif);
+	}
+	.meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px 12px;
+		margin: 0 0 28px;
+		font-size: 12px;
+		color: var(--faint);
+		font-variant-numeric: tabular-nums;
+	}
+	.meta a {
+		color: var(--muted);
+		text-decoration: none;
+		border-bottom: 1px solid var(--border);
+	}
+	.meta a:hover {
+		color: var(--accent);
+		border-color: var(--accent);
+	}
+	.draft {
+		color: var(--bg);
+		background: var(--accent);
+		padding: 0 6px;
+		border-radius: 3px;
+	}
+	h1 {
+		margin: 0;
+		font: 350 clamp(40px, 5.4vw, 72px) / 1.02 var(--serif);
+		font-variation-settings: "opsz" 72;
+		letter-spacing: -0.03em;
+		text-wrap: balance;
+	}
+	.dek {
+		margin: 20px 0 0;
+		font: 400 20px/1.45 var(--sans);
+		color: var(--muted);
+		text-wrap: pretty;
+	}
+	.tags {
+		margin: 16px 0 0;
+		font-size: 12px;
+		color: var(--faint);
+	}
+	.post-grid {
+		position: relative;
+		margin-top: 48px;
+		padding-top: 32px;
+		border-top: 1px solid var(--border);
+	}
+	.post-grid .prose {
+		margin-inline: auto;
+	}
+	.toc {
+		position: absolute;
+		left: 0;
+		top: 32px;
+		width: calc((100% - 68ch) / 2 - 40px);
+		font-size: 12px;
+	}
+	.toc p {
+		margin: 0 0 10px;
+		color: var(--faint);
+	}
+	.toc ol {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		gap: 8px;
+	}
+	.toc a {
+		color: var(--muted);
+		text-decoration: none;
+	}
+	.toc a:hover {
+		color: var(--accent);
+	}
+	.post-foot {
+		margin-top: 72px;
+		padding-top: 20px;
+		border-top: 1px solid var(--text);
+	}
+	.by {
+		margin: 0;
+		font-size: 12px;
+		color: var(--faint);
+	}
+	.by a {
+		color: var(--muted);
+	}
+	.pn {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 16px;
+		margin-top: 32px;
+	}
+	.pn a {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		text-decoration: none;
+	}
+	.pn .mono {
+		font-size: 12px;
+		color: var(--faint);
+	}
+	.pn-title {
+		font: 400 22px/1.2 var(--serif);
+	}
+	.pn a:hover .pn-title {
+		color: var(--accent);
+	}
+	.pn-next {
+		text-align: right;
+	}
+	@media (max-width: 1180px) {
+		.toc {
+			display: none;
+		}
+	}
+	@media print {
+		.toc,
+		.pn {
+			display: none;
+		}
+	}
+</style>

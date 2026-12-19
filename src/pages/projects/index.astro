@@ -1,0 +1,41 @@
+---
+import ProjectIndex from "../../components/ProjectIndex.astro";
+import { profile } from "../../data/cv";
+import Base from "../../layouts/Base.astro";
+import { getProjectsWithStats } from "../../lib/projects";
+
+const projects = await getProjectsWithStats();
+---
+
+<Base title="Projects" description="Keyboard firmware, oscilloscope and audio tooling, BIOS profile decoding and game data editors by Evgeny Kapusta (ryodeushii).">
+	<ProjectIndex projects={projects} headingLevel={1} title="Projects">
+		<Fragment slot="tag"><span class="layer-id">L01–L02</span>Firmware · Hardware · Tools</Fragment>
+		<p class="more mono">
+			Stars, forks and releases are read from GitHub at build time.
+			<a href={`${profile.links.github}?tab=repositories`}>All repositories<span aria-hidden="true"> ↗</span></a>
+		</p>
+	</ProjectIndex>
+</Base>
+
+<style>
+	:global(#projects) {
+		padding-top: clamp(40px, 6vw, 80px);
+	}
+	.more {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px 24px;
+		margin: 28px 0 0;
+		font-size: 12px;
+		color: var(--faint);
+	}
+	.more a {
+		color: var(--muted);
+		text-decoration: none;
+		border-bottom: 1px solid var(--border);
+	}
+	.more a:hover {
+		color: var(--text);
+		border-color: var(--accent);
+	}
+</style>
