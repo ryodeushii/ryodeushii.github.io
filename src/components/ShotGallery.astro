@@ -15,12 +15,16 @@ const items = await Promise.all(
 	shots.map(async (shot) => ({ ...shot, full: await fullSize(shot.src) })),
 );
 const total = start + shots.length - 1;
+const cols = shots.length % 3 === 0 ? 3 : 2;
+// `sizes` cannot use CSS custom properties (an invalid value falls back to 100vw), so the layout math
+// is spelled out: --pad is 56px from 1400px wide and 4vw below; content width caps at 1360px.
+const sizes = `(min-width: 1400px) ${Math.round((1360 - 112) / cols)}px, (min-width: 900px) calc(92vw / ${cols}), calc(100vw - 40px)`;
 const pad = (n: number) => String(n).padStart(2, "0");
 ---
 
 {
 	shots.length > 0 && (
-<section class="gallery wrap" aria-labelledby="gallery-title" style={`--cols: ${shots.length % 3 === 0 ? 3 : 2}`}>
+<section class="gallery wrap" aria-labelledby="gallery-title" style={`--cols: ${cols}`}>
 	<header class="g-head">
 		<h2 id="gallery-title" class="mono">Screenshots</h2>
 		<p class="mono">{pad(start)}–{pad(total)} of {pad(total)} · from the repository</p>
@@ -35,7 +39,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 								src={src}
 								alt={alt}
 								widths={[480, 720, 960, 1440].filter((w) => w <= src.width)}
-								sizes={`(min-width: 900px) calc((min(100vw, 1360px) - 2 * var(--pad)) / var(--cols)), calc(100vw - 2 * var(--pad))`}
+								sizes={sizes}
 								formats={["avif"]}
 								fallbackFormat="webp"
 								class="g-img"

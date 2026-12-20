@@ -3,6 +3,10 @@ import "@fontsource-variable/geist/wght.css";
 import "@fontsource-variable/geist-mono/wght.css";
 import "@fontsource-variable/newsreader/opsz.css";
 import "@fontsource-variable/newsreader/opsz-italic.css";
+// Same files the @font-face rules above reference; preloading them starts the download with the HTML
+// instead of after CSS parsing, so the display and body faces swap in before most layout settles.
+import geistLatin from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url";
+import newsreaderLatin from "@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2?url";
 import "../styles/global.css";
 import Header from "../components/Header.astro";
 import Palette from "../components/Palette.astro";
@@ -42,6 +46,8 @@ const blog = await hasPosts();
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<link rel="preload" href={newsreaderLatin} as="font" type="font/woff2" crossorigin />
+		<link rel="preload" href={geistLatin} as="font" type="font/woff2" crossorigin />
 		<title>{fullTitle}</title>
 		<meta name="description" content={description} />
 		<meta name="author" content={profile.name} />

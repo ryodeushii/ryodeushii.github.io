@@ -196,8 +196,9 @@ const rows = items.map((item) => {
 			height: 24px;
 			color: var(--faint);
 		}
+		/* 24px keeps every job link a full-size tap target (WCAG 2.5.8). */
 		.is-minor a {
-			height: 13px;
+			height: 24px;
 		}
 		.rail-num {
 			width: 2ch;

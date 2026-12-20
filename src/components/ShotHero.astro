@@ -23,7 +23,7 @@ const full = await fullSize(src);
 				src={src}
 				alt={alt}
 				widths={[640, 960, 1280, 1920, 2560].filter((w) => w <= src.width)}
-				sizes="(min-width: 1440px) 1240px, calc(100vw - 2 * var(--pad) - 32px)"
+				sizes="(min-width: 1440px) 1240px, (min-width: 500px) calc(92vw - 32px), calc(100vw - 72px)"
 				formats={["avif"]}
 				fallbackFormat="webp"
 				loading="eager"

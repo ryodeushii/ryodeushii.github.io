@@ -198,8 +198,11 @@ const layers = [
 		const callouts = layers.map((l) => stage.querySelector(`.callout[data-for="${l.dataset.layer}"]`) as HTMLElement);
 		const toggle = stage.querySelector<HTMLElement>("[data-signal-toggle]");
 
+		// Callouts exist only at >= 900px (see the max-width: 899px block); below that the toggle sits under
+		// the stack. A cached media query keeps the per-frame tracker from forcing layout on phones.
+		const wide = matchMedia("(min-width: 900px)");
 		const placeCallouts = () => {
-			if (!callouts[0].offsetParent) return; // narrow screens: no callouts, the toggle sits under the stack
+			if (!wide.matches) return;
 			const s = stage.getBoundingClientRect();
 			const pts = anchors.map((a) => {
 				const r = a.getBoundingClientRect();
@@ -263,10 +266,16 @@ const layers = [
 			(ctx) => {
 				const desktop = ctx.conditions?.desktop;
 				const stopSignal = startSignal({ stage, setActive, tilt: !!ctx.conditions?.tilt });
+				// Intro: CSS hides these until the timeline runs (no visible-hidden-visible flash). The lede is
+				// never hidden: it is the LCP text, so it only slides into place.
 				const intro = gsap.timeline({ defaults: { ease: "power3.out" } });
-				if (h1) intro.from(splitWords(h1), { yPercent: 40, opacity: 0, duration: 0.9, stagger: 0.045 });
+				if (h1) {
+					gsap.set(h1, { opacity: 1 });
+					intro.fromTo(splitWords(h1), { yPercent: 40, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.9, stagger: 0.045 });
+				}
 				intro
-					.from(".hero .who, .hero .meta-line, .hero .lede, .hero .cta-row, .hero .scroll-hint", { y: 16, opacity: 0, duration: 0.7, stagger: 0.08 }, 0.25)
+					.fromTo(".hero .who, .hero .meta-line, .hero .cta-row, .hero .scroll-hint", { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, stagger: 0.08 }, 0.25)
+					.from(".hero .lede", { y: 16, duration: 0.7 }, 0.33)
 					.from(rig, { "--open": 0.06, duration: 1.4, ease: "power4.out" }, 0.1)
 					.from(".callouts", { opacity: 0, duration: 0.6, ease: "none" }, 0.9);
 
@@ -346,6 +355,19 @@ const layers = [
 	}
 	.display :global(.w) {
 		display: inline-block;
+	}
+	/* Pre-hide the intro elements before first paint when the intro will run. The keyframe is a failsafe:
+	   if the script never runs, everything appears after 2.5 s. */
+	@media (prefers-reduced-motion: no-preference) {
+		:global(html.js) .hero :is(.display, .who, .meta-line, .cta-row, .scroll-hint) {
+			opacity: 0;
+			animation: hero-failsafe 0s 2.5s forwards;
+		}
+	}
+	@keyframes hero-failsafe {
+		to {
+			opacity: 1;
+		}
 	}
 	.lede {
 		margin: 28px 0 0;
