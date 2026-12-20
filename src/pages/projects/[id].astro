@@ -1,6 +1,8 @@
 ---
 import { render } from "astro:content";
 import SectionRail from "../../components/SectionRail.astro";
+import ShotGallery from "../../components/ShotGallery.astro";
+import ShotHero from "../../components/ShotHero.astro";
 import Base from "../../layouts/Base.astro";
 import { figureCaptions } from "../../lib/figures";
 import { formatDate } from "../../lib/format";
@@ -27,6 +29,7 @@ const { project, prev, next } = Astro.props;
 const { entry, stats, repoUrl, releasesUrl } = project;
 const d = entry.data;
 const { Content, headings } = await render(entry);
+const [heroShot, ...galleryShots] = d.screenshots;
 const sections = [
 	{ id: "overview", label: "Overview" },
 	...headings.filter((h) => h.depth === 2).map((h) => ({ id: h.slug, label: h.text })),
@@ -73,12 +76,18 @@ const sections = [
 			<SectionRail items={sections} label="Project sections" />
 		</header>
 
-		<figure class="p-fig wrap js-only">
-			<div class="fig-box">
-				<canvas data-fig={d.figure} aria-hidden="true"></canvas>
-			</div>
-			<figcaption class="mono">{figureCaptions[d.figure]}</figcaption>
-		</figure>
+		{
+			heroShot ? (
+				<ShotHero shot={heroShot} count={d.screenshots.length} />
+			) : (
+				<figure class="p-fig wrap js-only">
+					<div class="fig-box">
+						<canvas data-fig={d.figure} aria-hidden="true" />
+					</div>
+					<figcaption class="mono">{figureCaptions[d.figure]}</figcaption>
+				</figure>
+			)
+		}
 
 		<div id="overview" class="p-grid wrap">
 			<div class="prose">
@@ -136,6 +145,8 @@ const sections = [
 				{stats && <p class="note mono">Read from the GitHub API when the site was built.</p>}
 			</aside>
 		</div>
+
+		{heroShot && <ShotGallery shots={galleryShots} start={2} />}
 
 		<nav id="more" class="pn wrap" aria-label="More projects">
 			{

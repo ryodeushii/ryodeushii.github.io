@@ -5,6 +5,19 @@ tagline: An oscilloscope workstation for the Hantek 6204BD that runs in the brow
 repo: ryodeushii/holdoff
 demo: https://ryodeushii.github.io/holdoff/
 figure: scope
+screenshots:
+  - src: ../../assets/projects/holdoff/measure.webp
+    alt: Holdoff measuring a recorded 1 kHz compensation signal on CH4, with the measurements panel listing period, duty, jitter and overshoot.
+    caption: Measure — a 1 kHz compensation signal recorded from a 6204BD
+  - src: ../../assets/projects/holdoff/bench.webp
+    alt: Bench view with two inputs and the readings panel.
+    caption: Bench — two inputs with live readings
+  - src: ../../assets/projects/holdoff/fft.webp
+    alt: FFT of a 1 kHz sine with measurements.
+    caption: Analyze — FFT of a 1 kHz sine
+  - src: ../../assets/projects/holdoff/spi.webp
+    alt: SPI decoder beside three logic traces.
+    caption: Decode — SPI beside three logic traces
 stack: [TypeScript, Rust, WebUSB]
 order: 2
 ---
