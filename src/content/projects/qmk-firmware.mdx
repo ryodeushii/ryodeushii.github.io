@@ -37,6 +37,6 @@ Many of the bugs were about sleep. In deep sleep the board stops its CPU and wai
 
 ## One codebase for four boards
 
-Each board started as its own copy of the vendor code, so every fix had to be made four times. I pulled the shared parts (power, wireless, lighting and the LED drivers) into a common core that all four boards build on, using the Gem80 as the reference. I also wrote the complete Air75 V2 firmware for this fork. Each release now builds 22 firmware files from one manifest, pinned to a specific upstream QMK version: VIA and plain builds, wired and three-mode.
+I brought all four boards into this fork myself. Their power, wireless, lighting and LED-driver code now lives in one shared core, with the Gem80 as the reference, so a fix reaches every board at once. Each release builds 22 firmware files from one manifest, pinned to a specific upstream QMK version: VIA and plain builds, wired and three-mode.
 
 When the community-written installation guide went offline, I rebuilt it from archived copies, so new owners still have a way to flash and recover their boards.
