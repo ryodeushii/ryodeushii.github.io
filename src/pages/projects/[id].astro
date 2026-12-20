@@ -1,5 +1,7 @@
 ---
 import { render } from "astro:content";
+import ShotGallery from "../../components/ShotGallery.astro";
+import ShotHero from "../../components/ShotHero.astro";
 import Base from "../../layouts/Base.astro";
 import { figureCaptions } from "../../lib/figures";
 import { formatDate } from "../../lib/format";
@@ -26,6 +28,7 @@ const { project, prev, next } = Astro.props;
 const { entry, stats, repoUrl, releasesUrl } = project;
 const d = entry.data;
 const { Content } = await render(entry);
+const [heroShot, ...galleryShots] = d.screenshots;
 ---
 
 <Base title={d.title} description={d.tagline}>
@@ -66,12 +69,18 @@ const { Content } = await render(entry);
 			</div>
 		</header>
 
-		<figure class="p-fig wrap js-only">
-			<div class="fig-box">
-				<canvas data-fig={d.figure} aria-hidden="true"></canvas>
-			</div>
-			<figcaption class="mono">{figureCaptions[d.figure]}</figcaption>
-		</figure>
+		{
+			heroShot ? (
+				<ShotHero shot={heroShot} count={d.screenshots.length} />
+			) : (
+				<figure class="p-fig wrap js-only">
+					<div class="fig-box">
+						<canvas data-fig={d.figure} aria-hidden="true" />
+					</div>
+					<figcaption class="mono">{figureCaptions[d.figure]}</figcaption>
+				</figure>
+			)
+		}
 
 		<div class="p-grid wrap">
 			<div class="prose">
@@ -129,6 +138,8 @@ const { Content } = await render(entry);
 				{stats && <p class="note mono">Read from the GitHub API when the site was built.</p>}
 			</aside>
 		</div>
+
+		{heroShot && <ShotGallery shots={galleryShots} start={2} />}
 
 		<nav class="pn wrap" aria-label="More projects">
 			{
