@@ -1,5 +1,6 @@
 ---
 import { profile } from "../data/cv";
+import { hasPosts } from "../lib/blog";
 
 // L02 silkscreen trace: one period of a square wave through an underdamped second-order
 // system (step response with ζ ≈ 0.22), the ringing a scope shows on a fast edge.
@@ -34,14 +35,18 @@ const capturePath = (() => {
 	return `M${pts.join(" L")}`;
 })();
 
+// L04 points at the home Notebook once a post exists; until then at the Now list.
+const ai = (await hasPosts())
+	? { href: "#blog", to: "Blog" }
+	: { href: "#now", to: "Now" };
+
 const layers = [
 	{
 		n: 4,
 		id: "L04",
 		name: "AI tooling",
-		desc: "Agent harnesses, models → Blog",
-		href: "#blog",
-		to: "Blog",
+		desc: `Agent harnesses, models → ${ai.to}`,
+		...ai,
 	},
 	{
 		n: 3,
@@ -191,9 +196,10 @@ const layers = [
 		const layers = Array.from(rig.querySelectorAll<HTMLElement>(".layer"));
 		const anchors = layers.map((l) => l.querySelector(".anchor") as HTMLElement);
 		const callouts = layers.map((l) => stage.querySelector(`.callout[data-for="${l.dataset.layer}"]`) as HTMLElement);
+		const toggle = stage.querySelector<HTMLElement>("[data-signal-toggle]");
 
 		const placeCallouts = () => {
-			if (!callouts[0].offsetParent) return; // hidden on narrow screens
+			if (!callouts[0].offsetParent) return; // narrow screens: no callouts, the toggle sits under the stack
 			const s = stage.getBoundingClientRect();
 			const pts = anchors.map((a) => {
 				const r = a.getBoundingClientRect();
@@ -206,6 +212,9 @@ const layers = [
 				st.setProperty("--y", `${p.y.toFixed(1)}px`);
 				st.setProperty("--len", `${(col - p.x).toFixed(1)}px`);
 			});
+			// The pause control sits in the label column, under the L01 callout.
+			toggle?.style.setProperty("--x", `${(col + 12).toFixed(1)}px`);
+			toggle?.style.setProperty("--y", `${(pts[0].y + callouts[0].offsetHeight + 18).toFixed(1)}px`);
 		};
 		placeCallouts();
 		addEventListener("resize", placeCallouts);
@@ -270,7 +279,7 @@ const layers = [
 							scrollTrigger: {
 								trigger: ".hero",
 								start: "top top",
-								end: "+=120%",
+								end: "+=80%",
 								pin: true,
 								scrub: 0.6,
 							},
@@ -419,7 +428,7 @@ const layers = [
 		position: absolute;
 		inset: 0;
 		overflow: hidden;
-		border: 1px solid rgba(238, 232, 222, 0.22);
+		border: 1px solid rgba(238, 232, 222, 0.32);
 		border-radius: 6px;
 		background: rgba(36, 34, 31, 0.5);
 		-webkit-backdrop-filter: blur(5px);
@@ -437,7 +446,7 @@ const layers = [
 		left: 12px;
 		font: 500 9.5px var(--mono);
 		letter-spacing: 0.1em;
-		color: var(--faint);
+		color: var(--muted);
 	}
 	.silk-br {
 		top: auto;
@@ -451,11 +460,11 @@ const layers = [
 		position: absolute;
 		inset: 34px 16px 30px;
 		background-image:
-			linear-gradient(to right, rgba(238, 232, 222, 0.13) 1px, transparent 1px),
-			linear-gradient(to bottom, rgba(238, 232, 222, 0.13) 1px, transparent 1px);
+			linear-gradient(to right, rgba(238, 232, 222, 0.17) 1px, transparent 1px),
+			linear-gradient(to bottom, rgba(238, 232, 222, 0.17) 1px, transparent 1px);
 		background-size: calc(100% / 16) calc(100% / 6);
-		border-right: 1px solid rgba(238, 232, 222, 0.13);
-		border-bottom: 1px solid rgba(238, 232, 222, 0.13);
+		border-right: 1px solid rgba(238, 232, 222, 0.17);
+		border-bottom: 1px solid rgba(238, 232, 222, 0.17);
 	}
 	.scan {
 		position: absolute;
@@ -574,7 +583,7 @@ const layers = [
 		bottom: calc(100% * (1 - var(--f) / 6));
 		font: 9.5px var(--mono);
 		color: var(--faint);
-		border-bottom: 1px dashed rgba(238, 232, 222, 0.16);
+		border-bottom: 1px dashed rgba(238, 232, 222, 0.22);
 		padding-bottom: 6px;
 	}
 	.lane-hot {
@@ -649,15 +658,17 @@ const layers = [
 		transform: translateX(calc((var(--typed, 0) - var(--n, 0)) * 1ch));
 	}
 
+	/* Desktop: placed by JS in the callout column under L01; the fallback matches 1440px. */
 	.signal-toggle {
 		position: absolute;
-		right: 0;
-		bottom: 0;
+		left: var(--x, calc(50% + 99px));
+		top: var(--y, calc(50% + 76px));
 		z-index: 3;
 		display: inline-flex;
 		align-items: center;
 		gap: 9px;
 		padding: 7px 11px;
+		white-space: nowrap;
 		font-size: 10.5px;
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
@@ -715,6 +726,7 @@ const layers = [
 		top: var(--y);
 		display: flex;
 		align-items: flex-start;
+		width: max-content;
 		text-decoration: none;
 		pointer-events: auto;
 		white-space: nowrap;
@@ -829,12 +841,36 @@ const layers = [
 		display: none;
 	}
 
+	/* Short laptop screens: keep the scroll hint clear of the status bar. */
+	@media (min-width: 900px) and (max-height: 820px) {
+		.hero-copy {
+			padding-block: 24px;
+		}
+		.scroll-hint {
+			margin-top: 32px;
+		}
+	}
+	/* Below 1440px the callouts drop the description line and the rig steps down, so the label
+	   column always ends inside the page padding. */
+	@media (max-width: 1439px) {
+		.callout-desc {
+			display: none;
+		}
+	}
 	@media (max-width: 1180px) {
 		.rig {
 			width: 320px;
 			height: 210px;
-			margin-right: 240px;
+			margin-right: 160px;
 			--gap: 62px;
+		}
+	}
+	@media (max-width: 1100px) {
+		.rig {
+			width: 280px;
+			height: 184px;
+			margin-right: 200px;
+			--gap: 54px;
 		}
 	}
 	@media (max-width: 899px) {
@@ -886,7 +922,10 @@ const layers = [
 			padding-bottom: 4px;
 		}
 		.signal-toggle {
-			bottom: 8px;
+			left: 50%;
+			top: auto;
+			bottom: 4px;
+			transform: translateX(-50%);
 		}
 		.layer-index {
 			display: block;
@@ -915,6 +954,16 @@ const layers = [
 	@media (max-width: 640px) {
 		.meta-line {
 			font-size: 11.5px;
+		}
+		.meta-line span + span::before {
+			margin: 0 7px;
+		}
+	}
+	/* The two-column hero just above 900px has a narrow copy column: keep the meta line on one row. */
+	@media (min-width: 900px) and (max-width: 1100px) {
+		.meta-line {
+			font-size: 11px;
+			letter-spacing: 0;
 		}
 		.meta-line span + span::before {
 			margin: 0 7px;

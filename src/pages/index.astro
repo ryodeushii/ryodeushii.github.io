@@ -2,10 +2,9 @@
 import Hero from "../components/Hero.astro";
 import PostList from "../components/PostList.astro";
 import ProjectIndex from "../components/ProjectIndex.astro";
-import TopicList from "../components/TopicList.astro";
 import { profile, roles } from "../data/cv";
 import { now } from "../data/now";
-import { elsewhere, topics } from "../data/site";
+import { elsewhere } from "../data/site";
 import Base from "../layouts/Base.astro";
 import { getPosts } from "../lib/blog";
 import { yearSpan } from "../lib/format";
@@ -56,48 +55,30 @@ const firstYear = roles.at(-1)?.start.slice(-4);
 		</ul>
 	</section>
 
-	<section class="section" id="blog" data-path="~/blog" aria-labelledby="blog-title">
-		<p class="section-tag"><span class="layer-id">L04</span>AI tooling · Notes</p>
-		<header class="section-head">
-			<h2 id="blog-title">Notebook</h2>
-			<p class="section-meta">
-				{
-					posts.length ? (
+	{
+		posts.length > 0 && (
+			<section class="section" id="blog" data-path="~/blog" aria-labelledby="blog-title">
+				<p class="section-tag">
+					<span class="layer-id">L04</span>AI tooling · Notes
+				</p>
+				<header class="section-head">
+					<h2 id="blog-title">Notebook</h2>
+					<p class="section-meta">
 						<a href="/blog/">All posts →</a>
-					) : (
-						<>
-							<span>0 posts published</span>
-							<span>{topics.length} topics planned</span>
-						</>
-					)
-				}
-			</p>
-		</header>
-		{
-			posts.length ? (
+					</p>
+				</header>
 				<div class="nb-posts">
 					<PostList posts={posts} />
 				</div>
-			) : (
-				<div class="nb-layout">
-					<div class="nb-intro">
-						<p class="nb-lede">Nothing is published yet. These are the topics the first posts will be filed under.</p>
-						<p class="nb-note mono">
-							Until then, the work shows up on <a href={profile.links.github}>github.com/{profile.handle}</a>. The{" "}
-							<a href="/rss.xml">RSS feed</a> is ready.
-						</p>
-					</div>
-					<TopicList />
-				</div>
-			)
-		}
-	</section>
+			</section>
+		)
+	}
 
 	<section class="section" id="cv" data-path="~/cv" aria-labelledby="cv-title">
 		<p class="section-tag"><span class="layer-id">L03</span>Backend · Record</p>
 		<header class="section-head">
 			<h2 id="cv-title">Record</h2>
-			<p class="section-meta"><span>10+ years</span><a href="/cv/">Full CV →</a></p>
+			<p class="section-meta"><a href="/cv/">Full CV →</a></p>
 		</header>
 		<ol class="jobs">
 			{
@@ -124,7 +105,7 @@ const firstYear = roles.at(-1)?.start.slice(-4);
 
 	<section class="section contact" id="contact" data-path="~/contact" aria-labelledby="contact-title">
 		<p class="section-tag"><span class="layer-id">L00</span>Contact</p>
-		<h2 class="contact-title" id="contact-title">Find me where the <em>code</em> is.</h2>
+		<h2 class="contact-title" id="contact-title">Get in <em>touch</em>.</h2>
 		<ul class="contact-links">
 			{
 				elsewhere.map((e) => (
@@ -151,7 +132,7 @@ const firstYear = roles.at(-1)?.start.slice(-4);
 		for (const el of gsap.utils.toArray<HTMLElement>(".section-head h2, .contact-title")) {
 			gsap.from(el, { y: 28, opacity: 0, duration: 0.9, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 88%", once: true } });
 		}
-		const rows = ".toc li, .now li, .posts li, .jobs li, .contact-links li";
+		const rows = ".now li, .posts li, .jobs li, .contact-links li";
 		gsap.set(rows, { y: 18, opacity: 0 });
 		ScrollTrigger.batch(rows, {
 			start: "top 94%",
@@ -241,36 +222,8 @@ const firstYear = roles.at(-1)?.start.slice(-4);
 		transform: translateX(3px);
 	}
 
-	.nb-layout {
-		display: grid;
-		grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-		gap: clamp(24px, 4vw, 64px);
-		padding-top: 32px;
-	}
 	.nb-posts {
 		padding-top: 8px;
-	}
-	.nb-lede {
-		font: 400 clamp(24px, 2.3vw, 32px) / 1.25 var(--serif);
-		letter-spacing: -0.01em;
-		margin: 0 0 20px;
-		max-width: 16em;
-	}
-	.nb-note {
-		font-size: 12px;
-		line-height: 1.7;
-		color: var(--faint);
-		margin: 0;
-		max-width: 40ch;
-	}
-	.nb-note a {
-		color: var(--muted);
-		text-decoration: none;
-		border-bottom: 1px solid var(--border);
-	}
-	.nb-note a:hover {
-		color: var(--text);
-		border-color: var(--accent);
 	}
 
 	.jobs {
@@ -384,9 +337,6 @@ const firstYear = roles.at(-1)?.start.slice(-4);
 	}
 
 	@media (max-width: 1023px) {
-		.nb-layout {
-			grid-template-columns: 1fr;
-		}
 		.now a,
 		.now div {
 			grid-template-columns: 110px minmax(0, 1fr) 24px;

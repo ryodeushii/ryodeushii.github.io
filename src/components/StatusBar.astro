@@ -1,19 +1,14 @@
 ---
-const segments = Astro.url.pathname.split("/").filter(Boolean);
-const path = `~/${segments.join("/")}`;
-const mode = (segments[0] ?? "home").slice(0, 4).toUpperCase();
+const path = `~/${Astro.url.pathname.split("/").filter(Boolean).join("/")}`;
 ---
 
+<!-- The page name and the palette button live in the header; the bar carries position, time and keys. -->
 <div class="statusbar mono js-only no-print">
-	<span class="sb-mode">{mode}</span>
 	<span class="sb-path" data-sb-path data-default={path}>{path}</span>
 	<span class="sb-spacer"></span>
 	<span class="sb-time"><span class="sb-label">Warsaw</span><time data-sb-time>--:--</time></span>
-	<button class="sb-key" type="button" data-palette-open aria-label="Open command palette">
-		<kbd data-mod>Ctrl</kbd><kbd>K</kbd><span class="sb-label">palette</span>
-	</button>
-	<span class="sb-key"><kbd>/</kbd><span class="sb-label">search</span></span>
-	<span class="sb-key sb-rows"><kbd>j</kbd><kbd>k</kbd><span class="sb-label">rows</span></span>
+	<span class="sb-key hide-touch"><kbd>/</kbd><span class="sb-label">search</span></span>
+	<span class="sb-key sb-rows hide-touch"><kbd>j</kbd><kbd>k</kbd><span class="sb-label">rows</span></span>
 </div>
 
 <script>
@@ -81,15 +76,10 @@ const mode = (segments[0] ?? "home").slice(0, 4).toUpperCase();
 		padding: 0 12px;
 		white-space: nowrap;
 	}
-	.sb-mode {
-		background: var(--accent);
-		color: var(--bg);
-		font-weight: 600;
-		letter-spacing: 0.04em;
-	}
 	.sb-path {
 		color: var(--text);
 		border-right: 1px solid var(--border);
+		border-left: 2px solid var(--accent);
 		overflow: hidden;
 		text-overflow: ellipsis;
 		min-width: 0;
@@ -123,21 +113,7 @@ const mode = (segments[0] ?? "home").slice(0, 4).toUpperCase();
 		margin-left: 4px;
 	}
 	/* The j/k hint only applies where a project index is on the page. */
-	.sb-rows {
-		display: none !important;
-	}
-	:global(body:has(.index)) .sb-rows {
-		display: flex !important;
-	}
-	button.sb-key {
-		font: inherit;
-		color: inherit;
-		background: none;
-		border: 0;
-		border-left: 1px solid var(--border);
-		cursor: pointer;
-	}
-	button.sb-key:hover {
-		background: var(--raised);
+	:global(body:not(:has(.index))) .sb-rows {
+		display: none;
 	}
 </style>

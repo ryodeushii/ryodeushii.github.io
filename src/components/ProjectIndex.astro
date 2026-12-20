@@ -98,21 +98,8 @@ const RowHeading = headingLevel === 1 ? "h2" : "h3";
 										<canvas data-fig={d.figure} />
 										<span class="pv-cap">{caption}</span>
 									</div>
-									<dl class="pv-meta">
-										<div>
-											<dt>Stack</dt>
-											<dd>{d.stack.join(" · ")}</dd>
-										</div>
-										<div>
-											<dt>GitHub</dt>
-											<dd>{s ? `${plural(s.stars, "star", "stars")} · ${plural(s.forks, "fork", "forks")}` : "Not public yet"}</dd>
-										</div>
-										<div>
-											<dt>{s?.latestRelease ? "Latest release" : "Last push"}</dt>
-											<dd>{s ? (s.latestRelease?.tag ?? formatDate(s.pushedAt)) : "—"}</dd>
-										</div>
-									</dl>
 									<p class="pv-note">{lede(p.entry)}</p>
+									{s && <p class="pv-push">Last push {formatDate(s.pushedAt)}</p>}
 								</div>
 							</template>
 						</li>
@@ -133,7 +120,9 @@ const RowHeading = headingLevel === 1 ? "h2" : "h3";
 
 	const rows = Array.from(document.querySelectorAll<HTMLLIElement>(".index .row"));
 	const stack = document.querySelector<HTMLElement>("[data-preview-stack]");
-	const desktop = matchMedia("(min-width: 1024px)");
+	// Wide screens without a touch pointer get the preview pane; touch screens get the stacked list
+	// with inline figures (the CSS uses the same split).
+	const desktop = matchMedia("(min-width: 1024px) and (not (pointer: coarse))");
 	const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 	let active: HTMLLIElement | null = null;
 
@@ -323,7 +312,7 @@ const RowHeading = headingLevel === 1 ? "h2" : "h3";
 	}
 
 	/* Desktop with JS: rows read compact, the active row lights up. */
-	@media (min-width: 1024px) {
+	@media (min-width: 1024px) and (not (pointer: coarse)) {
 		:global(.js) .row-desc {
 			transition: color 0.25s;
 		}
@@ -417,37 +406,20 @@ const RowHeading = headingLevel === 1 ? "h2" : "h3";
 		background: var(--bg);
 		padding: 2px 4px 2px 0;
 	}
-	.pv-meta {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		margin: 0;
-	}
-	.pv-meta div {
-		padding: 14px 18px;
-		border-right: 1px solid var(--border);
-	}
-	.pv-meta div:last-child {
-		border-right: 0;
-	}
-	.pv-meta dt {
-		font: 400 11px/1 var(--mono);
-		color: var(--faint);
-		margin-bottom: 8px;
-	}
-	.pv-meta dd {
-		margin: 0;
-		font-size: 14px;
-		line-height: 1.35;
-	}
 	.pv-note {
 		padding: 14px 18px;
-		border-top: 1px solid var(--border);
 		font: italic 400 16px/1.45 var(--serif);
 		color: var(--muted);
 		margin: 0;
 	}
+	.pv-push {
+		margin: 0;
+		padding: 0 18px 14px;
+		font: 400 11px/1 var(--mono);
+		color: var(--faint);
+	}
 
-	@media (max-width: 1023px) {
+	@media (max-width: 1023px), (pointer: coarse) {
 		.work-layout {
 			grid-template-columns: 1fr;
 		}

@@ -9,6 +9,7 @@ import Palette from "../components/Palette.astro";
 import StatusBar from "../components/StatusBar.astro";
 import { profile } from "../data/cv";
 import { site } from "../data/site";
+import { hasPosts } from "../lib/blog";
 
 interface Props {
 	title?: string;
@@ -33,6 +34,7 @@ const fullTitle = title
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const imageUrl = image && new URL(image, Astro.site);
 const year = new Date().getFullYear();
+const blog = await hasPosts();
 ---
 
 <!doctype html>
@@ -47,7 +49,7 @@ const year = new Date().getFullYear();
 		<meta name="theme-color" content="#0D0C0B" />
 		<link rel="canonical" href={canonical} />
 		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-		<link rel="alternate" type="application/rss+xml" title={`${profile.name}: blog`} href="/rss.xml" />
+		{blog && <link rel="alternate" type="application/rss+xml" title={`${profile.name}: blog`} href="/rss.xml" />}
 		<link rel="me" href={profile.links.github} />
 		<meta property="og:type" content={type} />
 		<meta property="og:site_name" content={site.title} />
@@ -84,7 +86,7 @@ const year = new Date().getFullYear();
 		</main>
 		<footer class="foot mono no-print">
 			<span>© {year} {profile.name}</span>
-			<a href="/rss.xml">RSS</a>
+			{blog && <a href="/rss.xml">RSS</a>}
 			<a href={`mailto:${profile.email}`}>{profile.email}</a>
 			<span class="foot-keys js-only hide-touch"><kbd data-mod>Ctrl</kbd><kbd>K</kbd> or <kbd>/</kbd> to jump</span>
 		</footer>

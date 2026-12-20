@@ -1,6 +1,8 @@
 ---
-import { pages } from "../data/site";
 import Base from "../layouts/Base.astro";
+import { linkedPages } from "../lib/blog";
+
+const pages = await linkedPages();
 ---
 
 <Base title="Not found" description="This page does not exist.">

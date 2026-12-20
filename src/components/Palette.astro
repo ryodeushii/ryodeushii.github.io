@@ -1,6 +1,6 @@
 ---
-import { elsewhere, pages, topics } from "../data/site";
-import { getPosts } from "../lib/blog";
+import { elsewhere } from "../data/site";
+import { getPosts, linkedPages } from "../lib/blog";
 import { getProjects } from "../lib/projects";
 
 interface Item {
@@ -13,6 +13,7 @@ interface Item {
 
 const projects = await getProjects();
 const posts = await getPosts();
+const pages = await linkedPages();
 
 const groups: { name: string; items: Item[] }[] = [
 	{
@@ -30,7 +31,9 @@ const groups: { name: string; items: Item[] }[] = [
 		items: [
 			...pages.map((p) => ({ k: "§", t: p.label, d: p.note, href: p.href })),
 			{ k: "§", t: "Contact", d: "links and email", href: "/#contact" },
-			{ k: "§", t: "RSS feed", d: "rss.xml", href: "/rss.xml" },
+			...(posts.length
+				? [{ k: "§", t: "RSS feed", d: "rss.xml", href: "/rss.xml" }]
+				: []),
 		],
 	},
 	{
@@ -67,18 +70,6 @@ const groups: { name: string; items: Item[] }[] = [
 		})),
 	},
 	{
-		name: "Blog topics",
-		items: posts.length
-			? []
-			: topics.map((t) => ({
-					k: t.n,
-					t: t.title,
-					d: "no posts yet",
-					href: "/blog/",
-					kw: "blog topic",
-				})),
-	},
-	{
 		name: "Elsewhere",
 		items: elsewhere.map((e) => ({
 			k: "↗",
@@ -107,7 +98,7 @@ let i = 0;
 			aria-controls="pal-list"
 			aria-autocomplete="list"
 		/>
-		<kbd class="pal-esc">Esc</kbd>
+		<kbd class="pal-esc hide-touch">Esc</kbd>
 	</div>
 	<ul class="pal-list" id="pal-list" role="listbox" aria-label="Destinations">
 		{
@@ -131,7 +122,7 @@ let i = 0;
 		<li class="pal-empty" role="presentation" hidden>No match</li>
 	</ul>
 	<div class="pal-foot mono">
-		<span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>↵</kbd> open</span><span class="pal-count" data-pal-count></span>
+		<span class="hide-touch"><kbd>↑</kbd><kbd>↓</kbd> move</span><span class="hide-touch"><kbd>↵</kbd> open</span><span class="pal-count" data-pal-count></span>
 	</div>
 </dialog>
 

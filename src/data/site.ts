@@ -6,15 +6,17 @@ export const site = {
 		"Evgeny Kapusta (ryodeushii): senior software engineer in Warsaw. IoT backends by day; keyboard firmware, oscilloscopes, audio interfaces and BIOS profiles after hours.",
 };
 
-/** Primary pages: drives the header nav and the palette's Pages group. */
+/** Primary pages: drives the header nav and the palette's Pages group (via `linkedPages`). */
 export const pages = [
 	{ label: "Home", href: "/", note: "start" },
 	{ label: "Projects", href: "/projects/", note: "index of work" },
-	{ label: "Blog", href: "/blog/", note: "first posts coming" },
+	{ label: "Blog", href: "/blog/", note: "notes and posts" },
 	{ label: "CV", href: "/cv/", note: "full experience" },
 ];
 
+/** Contact links in priority order: email first. */
 export const elsewhere = [
+	{ label: "Email", short: profile.email, href: `mailto:${profile.email}` },
 	{
 		label: "GitHub",
 		short: "github.com/ryodeushii",
@@ -25,15 +27,14 @@ export const elsewhere = [
 		short: "in/eugenekapusta",
 		href: profile.links.linkedin,
 	},
-	{ label: "Email", short: profile.email, href: `mailto:${profile.email}` },
 	{
-		label: "Coffee",
+		label: "Buy me a coffee",
 		short: "buymeacoffee.com/ryodeushii",
 		href: profile.links.coffee,
 	},
 ];
 
-/** Planned blog topics, shown until posts exist. `layer` ties each topic to a hero layer. */
+/** Planned blog topics, shown on the empty /blog/ page. `layer` ties each topic to a hero layer. */
 export const topics = [
 	{
 		n: "I",
