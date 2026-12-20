@@ -1,8 +1,15 @@
 ---
 import { profile } from "../data/cv";
 import { pages } from "../data/site";
+import { getPosts } from "../lib/blog";
+import { getProjects } from "../lib/projects";
 
 const path = Astro.url.pathname;
+/** Item counts per section, computed from the collections at build time. */
+const counts: Record<string, number> = {
+	"/projects/": (await getProjects()).length,
+	"/blog/": (await getPosts()).length,
+};
 const isCurrent = (href: string) =>
 	href === "/" ? path === "/" : path.startsWith(href);
 ---
@@ -15,7 +22,9 @@ const isCurrent = (href: string) =>
 		{
 			pages.map((p) => (
 				<a href={p.href} aria-current={isCurrent(p.href) ? "page" : undefined}>
-					{p.label}
+					{p.label}{p.href in counts && (
+						<sup class:list={["count", { empty: counts[p.href] === 0 }]}><span class="visually-hidden">, </span>{counts[p.href]}</sup>
+					)}
 				</a>
 			))
 		}
@@ -75,6 +84,19 @@ const isCurrent = (href: string) =>
 	}
 	.nav a[aria-current="page"] {
 		color: var(--text);
+	}
+	.count {
+		margin-left: 2px;
+		font: 500 10px/0 var(--mono);
+		font-variant-numeric: tabular-nums;
+		letter-spacing: 0;
+		vertical-align: 0.65em;
+		color: var(--faint);
+		transition: color 0.2s;
+	}
+	.nav a:hover .count:not(.empty),
+	.nav a[aria-current="page"] .count:not(.empty) {
+		color: var(--accent);
 	}
 	.nav a[aria-current="page"]::after {
 		content: "";
