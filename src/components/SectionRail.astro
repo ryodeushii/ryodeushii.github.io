@@ -1,0 +1,268 @@
+---
+/**
+ * Numbered section index for long pages.
+ *
+ * At 1200px and wider it is a fixed rail on the right edge, between the header
+ * and the status bar: one tick per section, the section in view highlighted with its label
+ * shown. Narrower screens have no free gutter for it (content runs to the page
+ * padding and the mobile header is already 96px tall), so the same list renders
+ * in the flow as a static "Jump to" row. Without JavaScript it is a plain list
+ * of anchors with every label visible.
+ */
+interface Item {
+	/** Id of the element the item links to. */
+	id: string;
+	label: string;
+	/** A sub-entry of the previous major item: short tick, no number. */
+	minor?: boolean;
+}
+
+interface Props {
+	items: Item[];
+	label?: string;
+}
+
+const { items, label = "On this page" } = Astro.props;
+
+let major = 0;
+const rows = items.map((item) => {
+	if (!item.minor) major += 1;
+	return { ...item, group: major, num: item.minor ? "" : String(major).padStart(2, "0") };
+});
+---
+
+<nav class="rail mono no-print" aria-label={label} data-rail>
+	<span class="rail-title" aria-hidden="true">Jump to</span>
+	<ol>
+		{
+			rows.map((r) => (
+				<li class:list={["rail-item", { "is-minor": r.minor }]}>
+					<a href={`#${r.id}`} data-group={r.group}>
+						<span class="rail-label">{r.label}</span>
+						<span class="rail-num" aria-hidden={r.minor ? "true" : undefined}>{r.num}</span>
+						<span class="rail-tick" aria-hidden="true" />
+					</a>
+				</li>
+			))
+		}
+	</ol>
+</nav>
+
+<script>
+	const rail = document.querySelector<HTMLElement>("[data-rail]");
+	if (rail) {
+		const links = [...rail.querySelectorAll<HTMLAnchorElement>("a[href^='#']")];
+		const targets = links.map((a) => document.getElementById(a.hash.slice(1)));
+		const foot = document.querySelector("body > footer");
+		let atEnd = false;
+		// A clicked item stays active until the reader scrolls by hand: a section
+		// near the end of a short page may never reach the line below.
+		let pinned = -1;
+
+		// The section in view is the last one whose top has crossed 35% of the
+		// viewport; once the footer shows, the reader has reached the last one.
+		const update = () => {
+			const line = innerHeight * 0.35;
+			let active = 0;
+			if (pinned >= 0) active = pinned;
+			else if (atEnd) active = links.length - 1;
+			else targets.forEach((t, i) => t && t.getBoundingClientRect().top <= line && (active = i));
+			const group = links[active].dataset.group;
+			links.forEach((a, i) => {
+				a.classList.toggle("is-active", i === active);
+				a.classList.toggle("is-within", a.dataset.group === group);
+				if (i === active) a.setAttribute("aria-current", "location");
+				else a.removeAttribute("aria-current");
+			});
+		};
+
+		links.forEach((a, i) =>
+			a.addEventListener("click", () => {
+				pinned = i;
+				update();
+			}),
+		);
+		const unpin = () => {
+			if (pinned < 0) return;
+			pinned = -1;
+			update();
+		};
+		for (const type of ["wheel", "touchstart", "keydown"]) addEventListener(type, unpin, { passive: true });
+
+		const io = new IntersectionObserver(update, { rootMargin: "0px 0px -65% 0px" });
+		for (const t of targets) if (t) io.observe(t);
+		if (foot) {
+			new IntersectionObserver(([e]) => {
+				atEnd = e.isIntersecting;
+				update();
+			}).observe(foot);
+		}
+		update();
+	}
+</script>
+
+<style>
+	/* Narrow screens: a static row of anchors under the page header. */
+	.rail {
+		display: flex;
+		align-items: baseline;
+		gap: 16px;
+		margin-top: 28px;
+		padding: 12px 0;
+		border-block: 1px solid var(--border);
+		font-size: 12px;
+		overflow-x: auto;
+		scrollbar-width: none;
+		/* Fade the cut-off end so the row reads as scrollable. */
+		mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+		padding-right: 32px;
+	}
+	.rail-title {
+		flex: none;
+		color: var(--faint);
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
+		font-size: 11px;
+	}
+	.rail ol {
+		display: flex;
+		gap: 20px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.rail-item {
+		flex: none;
+	}
+	.rail-item.is-minor,
+	.rail-tick {
+		display: none;
+	}
+	.rail a {
+		display: flex;
+		flex-direction: row-reverse;
+		gap: 8px;
+		color: var(--text);
+		text-decoration: none;
+	}
+	.rail-num {
+		color: var(--faint);
+		font-variant-numeric: tabular-nums;
+	}
+	.rail a:hover .rail-label {
+		color: var(--accent);
+	}
+
+	/* Wide screens: a ruler fixed to the right edge, centred between the
+	   header and the status bar so it never reaches either. */
+	@media (min-width: 1200px) {
+		.rail {
+			position: fixed;
+			z-index: 20;
+			right: 20px;
+			top: calc((100vh + var(--head) - var(--bar)) / 2);
+			transform: translateY(-50%);
+			display: block;
+			margin: 0;
+			padding: 0;
+			border: 0;
+			overflow: visible;
+			mask-image: none;
+			font-size: 11px;
+		}
+		.rail-title {
+			display: none;
+		}
+		.rail ol {
+			flex-direction: column;
+			align-items: flex-end;
+			gap: 0;
+			padding-right: 1px;
+			border-right: 1px solid var(--border-strong);
+		}
+		.rail-item.is-minor,
+		.rail-tick {
+			display: block;
+		}
+		.rail a {
+			position: relative;
+			flex-direction: row;
+			align-items: center;
+			gap: 10px;
+			height: 24px;
+			color: var(--faint);
+		}
+		.is-minor a {
+			height: 13px;
+		}
+		.rail-num {
+			width: 2ch;
+			text-align: right;
+		}
+		/* A fixed slot so numbers stay aligned while the active tick grows. */
+		.rail-tick {
+			position: relative;
+			width: 24px;
+			height: 1px;
+		}
+		.rail-tick::after {
+			content: "";
+			position: absolute;
+			right: 0;
+			width: 12px;
+			height: 1px;
+			background: var(--faint);
+			transition:
+				width 0.25s var(--ease),
+				background-color 0.25s var(--ease);
+		}
+		.is-minor .rail-tick::after {
+			width: 6px;
+			background: #5a544c;
+		}
+		/* Labels sit outside the link box so hidden ones never cover the page. */
+		.rail-label {
+			position: absolute;
+			right: calc(100% + 6px);
+			padding: 2px 7px;
+			border-radius: 3px;
+			background: var(--bg);
+			color: var(--muted);
+			white-space: nowrap;
+			opacity: 0;
+			transform: translateX(4px);
+			pointer-events: none;
+			transition:
+				opacity 0.2s var(--ease),
+				transform 0.2s var(--ease);
+		}
+		:global(html:not(.js)) .rail-label,
+		.rail:hover .rail-label,
+		.rail:focus-within .rail-label,
+		.rail a.is-active .rail-label {
+			opacity: 1;
+			transform: none;
+		}
+		.rail a:hover .rail-label,
+		.rail a:focus-visible .rail-label {
+			color: var(--text);
+		}
+		.rail a:hover .rail-tick::after {
+			background: var(--text);
+		}
+		.rail a.is-within .rail-num {
+			color: var(--accent);
+		}
+		.rail a.is-active .rail-tick::after {
+			width: 24px;
+			background: var(--accent);
+		}
+		.is-minor a.is-active .rail-tick::after {
+			width: 14px;
+		}
+		.rail a.is-active .rail-label {
+			color: var(--accent);
+			box-shadow: inset 0 0 0 1px rgba(108, 207, 224, 0.35);
+		}
+	}
+</style>

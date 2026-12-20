@@ -1,5 +1,6 @@
 ---
 import { render } from "astro:content";
+import SectionRail from "../../components/SectionRail.astro";
 import Base from "../../layouts/Base.astro";
 import { figureCaptions } from "../../lib/figures";
 import { formatDate } from "../../lib/format";
@@ -25,7 +26,12 @@ interface Props {
 const { project, prev, next } = Astro.props;
 const { entry, stats, repoUrl, releasesUrl } = project;
 const d = entry.data;
-const { Content } = await render(entry);
+const { Content, headings } = await render(entry);
+const sections = [
+	{ id: "overview", label: "Overview" },
+	...headings.filter((h) => h.depth === 2).map((h) => ({ id: h.slug, label: h.text })),
+	{ id: "more", label: "More projects" },
+];
 ---
 
 <Base title={d.title} description={d.tagline}>
@@ -64,6 +70,7 @@ const { Content } = await render(entry);
 					)
 				}
 			</div>
+			<SectionRail items={sections} label="Project sections" />
 		</header>
 
 		<figure class="p-fig wrap js-only">
@@ -73,7 +80,7 @@ const { Content } = await render(entry);
 			<figcaption class="mono">{figureCaptions[d.figure]}</figcaption>
 		</figure>
 
-		<div class="p-grid wrap">
+		<div id="overview" class="p-grid wrap">
 			<div class="prose">
 				<Content />
 			</div>
@@ -130,7 +137,7 @@ const { Content } = await render(entry);
 			</aside>
 		</div>
 
-		<nav class="pn wrap" aria-label="More projects">
+		<nav id="more" class="pn wrap" aria-label="More projects">
 			{
 				prev ? (
 					<a class="pn-link" href={prev.href} rel="prev">

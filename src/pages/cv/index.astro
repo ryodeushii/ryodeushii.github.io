@@ -1,5 +1,6 @@
 ---
 import { education, languages, profile, roles, skills } from "../../data/cv";
+import SectionRail from "../../components/SectionRail.astro";
 import Base from "../../layouts/Base.astro";
 
 const pdf = "/cv/evgeny-kapusta-cv.pdf";
@@ -16,6 +17,14 @@ const contacts = [
 		v: "ryodeushii.github.io",
 		href: "https://ryodeushii.github.io/",
 	},
+];
+const jobId = (company: string) => `job-${company.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
+const sections = [
+	{ id: "about", label: "About" },
+	{ id: "experience", label: "Experience" },
+	...roles.map((r) => ({ id: jobId(r.company), label: r.company, minor: true })),
+	{ id: "skills", label: "Skills" },
+	{ id: "education", label: "Education · Languages" },
 ];
 ---
 
@@ -39,19 +48,20 @@ const contacts = [
 				<a class="btn btn-primary" href={pdf} download>Download PDF<span class="mono pdf-meta">A4</span></a>
 				<button class="btn js-only" type="button" data-print>Print</button>
 			</div>
+			<SectionRail items={sections} label="CV sections" />
 		</header>
 
-		<section class="block about" aria-labelledby="about-h">
+		<section id="about" class="block about" aria-labelledby="about-h">
 			<h2 id="about-h" class="block-h mono">About</h2>
 			<p class="about-text">{profile.about}</p>
 		</section>
 
-		<section class="block" aria-labelledby="exp-h">
+		<section id="experience" class="block" aria-labelledby="exp-h">
 			<h2 id="exp-h" class="block-h mono">Experience</h2>
 			<ol class="timeline">
 				{
 					roles.map((r) => (
-						<li class:list={["job", { "is-now": r.end === "Present" }]}>
+						<li id={jobId(r.company)} class:list={["job", { "is-now": r.end === "Present" }]}>
 							<p class="when mono">
 								<time>{r.start}</time>
 								<span class="dash" aria-hidden="true">
@@ -84,7 +94,7 @@ const contacts = [
 			</ol>
 		</section>
 
-		<section class="block" aria-labelledby="skills-h">
+		<section id="skills" class="block" aria-labelledby="skills-h">
 			<h2 id="skills-h" class="block-h mono">Skills</h2>
 			<dl class="skills">
 				{
@@ -98,7 +108,7 @@ const contacts = [
 			</dl>
 		</section>
 
-		<div class="block two">
+		<div id="education" class="block two">
 			<section aria-labelledby="edu-h">
 				<h2 id="edu-h" class="block-h mono">Education</h2>
 				<ul class="plain">
