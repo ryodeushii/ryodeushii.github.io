@@ -15,7 +15,10 @@ const blog = defineCollection({
 });
 
 const projects = defineCollection({
-	loader: glob({ base: "./src/content/projects", pattern: "**/[^_]*.md" }),
+	loader: glob({
+		base: "./src/content/projects",
+		pattern: "**/[^_]*.{md,mdx}",
+	}),
 	schema: ({ image }) =>
 		z.object({
 			title: z.string(),

@@ -1,6 +1,6 @@
 ---
 title: NuPhy custom firmware
-tagline: I replaced NuPhy's stock firmware on four keyboards. On the Gem80, average key latency fell from 10.5 ms to about 1.5 ms, and wireless wake stopped dropping keystrokes.
+tagline: I replaced NuPhy's stock firmware on four keyboards. On the Gem80, average USB key latency fell from about 9.4 ms to 1.5 ms, and wireless wake stopped dropping keystrokes.
 repo: ryodeushii/qmk-firmware
 branch: nuphy-keyboards
 figure: keymap
@@ -10,11 +10,17 @@ order: 1
 
 It started with my own Gem80: it double-typed and lagged, and its battery indicator always read full over Bluetooth. NuPhy publishes its QMK source, so I fixed the firmware myself. Other owners asked for the same fixes, and the fork now covers the Gem80, Halo75 V2, Halo96 V2 and Air75 V2.
 
-## Latency: from 10.5 ms to 1.5 ms
+import LatencyCharts from "../../components/LatencyCharts.astro";
+
+## Key latency on the Gem80
 
 The board was slow even when its debounce was set low. The cause was in the RTOS: on this ARM chip, ChibiOS rounds every `wait_us` up to at least 100 µs, so each sub-microsecond wait in the matrix scan cost 100 µs. I replaced it with a timer-backed wait and capped how many LEDs update in each pass.
 
-I measure every release against the official firmware with an optocoupler rig on a Raspberry Pi. Over USB with the same debounce settings, the official 1.0.4 firmware averaged about **10.5 ms**, my previous release 7.6 ms, and release 1.1.1 **1.47–1.53 ms**.
+I used a Raspberry Pi and an optocoupler to close the switch contacts. I timed each press until the operating system registered it, so the results include host latency.
+
+With debounce set to 5 ms, my USB builds went from **8.70 ms** on 1.1.0.2 to **1.48 ms** on 1.1.1. I tested NuPhy's firmware at its defaults. I don't know which debounce settings it used.
+
+<LatencyCharts />
 
 ## Debounce that doesn't double-type
 

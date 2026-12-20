@@ -4,6 +4,10 @@ tagline: A Risk of Rain 2 save editor that changes only the fields it means to, 
 repo: ryodeushii/ror2-unlocker
 demo: https://ryodeushii.github.io/ror2-unlocker/
 figure: flags
+screenshots:
+  - src: ../../assets/projects/ror2-unlocker/editor.webp
+    alt: Browser editor previewing Acrid and Loader unlocks and a lunar coin change from 7 to 250.
+    caption: Previewing changes to a synthetic profile before downloading a backup
 stack: [Rust, Tauri, WebAssembly]
 order: 5
 ---

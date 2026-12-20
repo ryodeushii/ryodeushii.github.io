@@ -1,0 +1,107 @@
+---
+// One row per CSV at the linked revision: label, arithmetic mean, nearest-rank p95 (ms).
+const source =
+	"https://github.com/ryodeushii/keyboard-latency-tester/tree/e98ccd3f01a8dcb5c7f88cc8d5f0851f06adb911/results/QMK";
+const charts = [
+	{
+		title: "Gem80 · USB at 1,000 Hz",
+		runs: [
+			["NuPhy 1.1.4", 9.3465, 16.99],
+			["NuPhy 2.0.1", 9.4406, 17],
+			["1.1.0.2 · 3 ms", 8.7253, 16.91],
+			["1.1.0.2 · 5 ms", 8.7016, 16.99],
+			["1.1.1 · 3 ms", 1.5059, 2.16],
+			["1.1.1 · 5 ms", 1.4768, 2.07],
+			["2.0.0 custom", 0.9543, 1.44],
+		],
+	},
+	{
+		title: "Halo75 V2 · USB at 1,000 Hz",
+		runs: [
+			["NuPhy 1.0.0", 2.3657, 3.14],
+			["2.0.0 custom", 1.0097, 1.49],
+		],
+	},
+	{
+		title: "Other boards · USB at 1,000 Hz · 2.0.0 custom",
+		runs: [
+			["Air75 V2", 1.0127, 1.5],
+			["Halo96 V2", 1.0063, 1.53],
+		],
+	},
+	{
+		title: "Wireless receiver · 2.0.0 custom unless noted",
+		runs: [
+			["Gem80 · 1.1.1 (5 ms)", 2.7898, 3.33],
+			["Gem80", 2.2853, 2.77],
+			["Halo75 V2 · NuPhy 1.0.0", 3.7211, 4.55],
+			["Halo75 V2", 2.2318, 2.77],
+			["Air75 V2", 2.4006, 2.77],
+			["Halo96 V2", 3.1784, 7.43],
+		],
+	},
+	{
+		title: "Bluetooth LE · 2.0.0 custom",
+		runs: [
+			["Gem80", 8.6208, 25],
+			["Halo75 V2", 10.8232, 30.35],
+			["Air75 V2", 9.408, 25.31],
+			["Halo96 V2", 11.0077, 30.35],
+		],
+	},
+] as const;
+const scale = (ms: number) => `${(ms / 32) * 100}%`;
+---
+
+<figure class="latency">
+	<figcaption>Key latency in milliseconds · 100 presses per run</figcaption>
+	<div class="key">The bar shows the mean. The tick marks the 95th percentile: 95 of 100 presses registered by then. Lower is faster.</div>
+	{charts.map(({ title, runs }) => (
+		<table>
+			<caption>{title}</caption>
+			<thead><tr>
+				<th scope="col">Test run</th>
+				<th aria-hidden="true"><div class="axis">{[0, 8, 16, 24, 32].map(ms => <span style={{ left: scale(ms) }}>{ms}</span>)}</div></th>
+				<th scope="col" class="mean">Mean</th><th scope="col">P95</th>
+			</tr></thead>
+			<tbody>{runs.map(([label, mean, p95]) => (
+				<tr>
+					<th scope="row">{label}</th>
+					<td aria-hidden="true"><div class="track"><span style={{ width: scale(mean) }}></span><i style={{ left: scale(p95) }}></i></div></td>
+					<td class="mean">{mean.toFixed(2)}</td><td>{p95.toFixed(2)}</td>
+				</tr>
+			))}</tbody>
+		</table>
+	))}
+	<div class="source"><a href={source}>Raw captures</a> · Times beside firmware versions are press and release debounce settings.</div>
+</figure>
+
+<style>
+	.latency {
+		margin: 2rem 0;
+		padding: 20px 0;
+		border-block: 1px solid var(--border-strong);
+		font: 14px/1.5 var(--sans);
+	}
+	figcaption { font-size: 16px; font-weight: 600; }
+	.key, .source { color: var(--muted); margin-top: 8px; }
+	.source { margin-top: 20px; }
+	table { width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: 24px; }
+	caption { text-align: left; font-weight: 600; margin-bottom: 5px; }
+	th, td { padding: 5px 0; font: 12px/1.4 var(--mono); text-align: right; }
+	th:first-child { width: 30%; text-align: left; font: 13px/1.4 var(--sans); }
+	thead th { color: var(--muted); }
+	.mean { width: 5ch; }
+	th:last-child { width: 7ch; }
+	.mean { color: var(--accent); padding-left: 12px; box-sizing: content-box; }
+	th:nth-child(2), td:nth-child(2) { padding: 0 10px; }
+	.axis, .track { position: relative; }
+	.axis span { position: absolute; transform: translate(-50%, -50%); }
+	.track { height: 12px; background: var(--raised); }
+	.track span { display: block; height: 100%; background: var(--accent); }
+	.track i { position: absolute; top: -2px; height: 16px; width: 2px; background: var(--text); transform: translateX(-50%); }
+	@media (max-width: 500px) {
+		.axis span:nth-child(even) { display: none; }
+		.mean { padding-left: 6px; }
+	}
+</style>

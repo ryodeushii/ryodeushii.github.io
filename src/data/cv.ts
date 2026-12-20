@@ -21,7 +21,7 @@ export const profile = {
 		coffee: "https://buymeacoffee.com/ryodeushii",
 	},
 	about:
-		"Backend engineer with 10+ years in Node.js, TypeScript and Go. Today I build device connectivity for HVAC equipment at Viessmann / Carrier: an MQTT-SN broker, message routing on EMQX and fleet provisioning. Before that, trade execution, real-time logistics and search. Outside work I maintain custom firmware for four NuPhy keyboards, which brought average key latency down from 10.5 ms to about 1.5 ms, and reverse-engineer USB hardware, from oscilloscopes to audio interfaces.",
+		"Backend engineer with 10+ years in Node.js, TypeScript and Go. Today I build device connectivity for HVAC equipment at Viessmann / Carrier: an MQTT-SN broker, message routing on EMQX and fleet provisioning. Before that, trade execution, real-time logistics and search. Outside work I maintain custom firmware for four NuPhy keyboards, reducing average USB key latency on the Gem80 from about 9.4 ms to 1.5 ms, and reverse-engineer USB hardware, from oscilloscopes to audio interfaces.",
 };
 
 export const skills: Record<string, string[]> = {

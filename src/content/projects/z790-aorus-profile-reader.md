@@ -2,8 +2,11 @@
 title: Z790 AORUS profile reader
 tagline: I decode the binary BIOS profiles of my Z790 AORUS MASTER X, using field definitions I extracted from the board's firmware image.
 repo: ryodeushii/z790-aorus-master-x-profile-reader
-published: false
 figure: hex
+screenshots:
+  - src: ../../assets/projects/z790-aorus-profile-reader/reader.webp
+    alt: Terminal viewer comparing two synthetic F12 profiles, showing CPU power limits and voltage offsets.
+    caption: Comparing two synthetic F12 profiles in the terminal
 stack: [TypeScript, Ink]
 order: 4
 ---
@@ -20,4 +23,4 @@ The BIOS setup screens are defined by forms inside the firmware image. I extract
 - The voltage–frequency curve view uses published i9-14900K factory points (from SkatterBencher) as reference anchors; the profile itself doesn't contain them.
 - One conversion, 1 mV per code with raw 302 as zero, is my working interpretation, and the viewer says so.
 
-The viewer is read-only, works with the mouse in the terminal, searches decoded fields and exports them losslessly. The repository goes public once the documentation is done.
+The viewer is read-only. I can search decoded fields, compare two profiles and export the original bytes alongside the settings.
