@@ -1,7 +1,6 @@
 ---
-
 title: Holdoff
-tagline: An oscilloscope workstation for the Hantek 6204BD that runs in the browser over WebUSB.
+tagline: A browser workstation for the Hantek 6204BD. I built it after recovering my scope from a corrupted boot header, and I check its measurements on the bench.
 repo: ryodeushii/holdoff
 demo: https://ryodeushii.github.io/holdoff/
 figure: scope
@@ -22,15 +21,31 @@ stack: [TypeScript, Rust, WebUSB]
 order: 2
 ---
 
-Holdoff drives a Hantek 6204BD from Chromium with no vendor software, local daemon or server. Rust command-line tools handle USB discovery and EEPROM recovery. It is independent of Hantek and of the OpenHantek projects.
+My 6204BD didn't show up as a scope. It enumerated as a bare Cypress FX2 chip, because the first byte of its boot EEPROM had lost the signature the chip's boot ROM looks for. Holdoff grew out of the work to understand why and to get the scope running again, without vendor software.
+
+## Recovering the scope
+
+I dumped the 8 KB EEPROM twice and decoded its records into the firmware's RAM blocks. Booting that image from RAM brought the scope's identity back. In the recovered firmware, the handler for a driver-version request writes fixed bytes at whatever address the request gives it. A 6022-family driver sends that same request with a different meaning, which matches the damage I found. That cause is likely but not proven: nothing recorded who sent the request.
+
+The Rust `eeprom` tool restores the four header bytes, writing the critical byte last, and verifies the whole image twice. After a power cycle the scope enumerated correctly and captured without any upload. The tool refuses to write without an explicit chip confirmation and the backup's SHA-256, and it never writes replacement firmware.
+
+## Measurements I can defend
+
+Holdoff labels voltages as estimates until they are calibrated, and it says which checks haven't been done yet. The calibration work so far:
+
+- traced how the Windows driver scales voltages and matched it, range by range;
+- separated probe zero from the scope's own self-calibration;
+- measured cold-start and reconnect drift on each channel;
+- saved 11 zero corrections to the scope after a backup and a typed confirmation. Mean zero error across the 33 corrected settings is 0.035 raw codes.
+
+The hosted app leaves those calibration writes out, because I haven't yet tested restoring a backup on real hardware.
 
 ## What it does
 
 - **Capture** on four inputs up to 1 GS/s with edge, pulse and video triggers.
-- **Measure** with cursors, gated statistics, pass/fail masks and automated tests over history.
-- **Decode** UART, SPI, I²C and Classic CAN, two decoders on one timeline.
-- **Analyze** with FFT, waterfall, noise density, XY, math channels and power measurements.
-- **Generate** arbitrary waveforms, bursts and stepped sine sweeps for gain and phase.
-- **Record and replay** sessions with the original samples; export CSV, JSON, NumPy, SVG and PNG.
+- **Decode** UART, SPI, I²C and Classic CAN, with two decoders on one timeline.
+- **Analyze** with FFT, waterfall, noise density, XY and math channels.
+- **Test** with pass/fail masks, gated statistics and checks against recorded history.
+- **SwitchLab** replays recorded switch bounce through debounce algorithms. I use it to tune debounce for the NuPhy firmware.
 
-The app installs for offline use, and samples never leave the browser. Built-in examples let you try it without a scope.
+It runs entirely in the browser, installs for offline use, and keeps samples on your machine. Built-in examples work without a scope.

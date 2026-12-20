@@ -1,7 +1,6 @@
 ---
-
 title: zen-go-tui
-tagline: A terminal UI for the Antelope Zen Go Synergy Core audio interface, built on a reverse-engineered HID protocol.
+tagline: I captured the USB traffic of an Antelope Zen Go, documented its HID protocol, and built a terminal mixer so I can run the interface from Linux.
 repo: ryodeushii/zen-go-tui
 figure: meters
 screenshots:
@@ -24,13 +23,18 @@ stack: [Rust, ratatui, HID]
 order: 3
 ---
 
-Antelope ships no Linux control software for the Zen Go. This TUI talks to the interface directly; every command comes from USB HID captures, documented in the repository's protocol reference.
+The Zen Go's mixer, preamps and routing are set from Antelope's control panel, which doesn't run on my Linux desktop. So I recorded what the panel sends over USB, one control at a time, and wrote the protocol down.
 
-## Controls
+## How I mapped it
+
+I captured traffic while changing one setting at a time: each mix bus, the headphone and monitor outputs, preamp clipping, a baseline with every channel muted. Comparing each capture with the baseline showed which bytes a control changes. The results are in the repository as a protocol reference covering the mixer, the preamps and effect controls, separate from the UI code. The app's Raw view does the same comparison live: it highlights every byte that differs from a captured baseline, so I can check new controls against the real device.
+
+## What it controls
 
 - **Outputs:** monitor, HP1 and HP2 volume, mute and dim.
-- **Mixer:** 16-channel stereo mixer on two surfaces with level, mute, pan, link and source per strip.
-- **Preamp:** A1/A2 gain, mic/line/Hi-Z input mode, phantom power and phase invert.
-- **Meters:** per-strip and input peak meters on a shared scale.
-- **Profiles:** save and load device state as TOML.
-- **Raw view:** live HID packet inspection with diff highlighting.
+- **Mixer:** 16 stereo strips on two surfaces with level, mute, pan, link and source.
+- **Preamps:** A1/A2 gain, mic/line/Hi-Z, phantom power and phase invert.
+- **Meters:** strip and input peaks on one scale.
+- **Profiles:** device state saved as TOML.
+
+A mock mode runs the UI without the hardware, and a udev rule ships for permissions. I'm now capturing traffic from a larger Antelope interface to see how much of the protocol carries over.

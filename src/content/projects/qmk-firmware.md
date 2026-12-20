@@ -1,23 +1,38 @@
 ---
-
 title: NuPhy custom firmware
-tagline: QMK firmware for NuPhy Gem80, Halo75 V2, Halo96 V2 and Air75 V2, with fixes and features the stock firmware lacks.
+tagline: I replaced NuPhy's stock firmware on four keyboards. On the Gem80, average key latency fell from 10.5 ms to about 1.5 ms, and wireless wake stopped dropping keystrokes.
 repo: ryodeushii/qmk-firmware
 branch: nuphy-keyboards
 figure: keymap
-stack: [C, QMK, VIA]
+stack: [C, QMK, ChibiOS, VIA]
 order: 1
 ---
 
-A QMK fork that replaces NuPhy's stock firmware on four boards. It started with the Gem80 and grew as owners of the other boards asked for the same fixes.
+It started with my own Gem80: it double-typed and lagged, and its battery indicator always read full over Bluetooth. NuPhy publishes its QMK source, so I fixed the firmware myself. Other owners asked for the same fixes, and the fork now covers the Gem80, Halo75 V2, Halo96 V2 and Air75 V2, with a shared core and a release pipeline that builds 22 firmware targets.
 
-## What it changes
+## Latency: from 10.5 ms to 1.5 ms
 
-- **Wireless that behaves.** RF and Bluetooth work correctly where the official firmware did not, and the board wakes from deep sleep in wireless mode without a cable.
-- **SOCD for W/S and A/D.** Toggle it from the function row; WASD gets its own highlight in VIA when it is on.
-- **Numeric battery indicator.** The F-row and number row show the exact charge percentage.
-- **Faster matrix scanning** through a custom matrix implementation.
-- **A full Air75 V2 firmware**, written from scratch for this fork.
-- **VIA configuration** for indicators, sleep behaviour and battery display.
+The board was slow even when its debounce was set low. The cause was in the RTOS: on this ARM chip, ChibiOS rounds every `wait_us` up to at least 100 µs, so each sub-microsecond wait in the matrix scan cost 100 µs. I replaced it with a timer-backed wait and capped how many LEDs update in each pass.
 
-Every release is checked against the official firmware with latency tests, and the results are published with the release notes.
+I measure every release against the official firmware with an optocoupler rig on a Raspberry Pi. Over USB with the same debounce settings, the official 1.0.4 firmware averaged about **10.5 ms**, my previous release 7.6 ms, and release 1.1.1 **1.47–1.53 ms**.
+
+## Debounce that doesn't double-type
+
+The stock firmware worked around chatter with a stray delay. I removed it and moved to per-key eager debounce, adjustable at runtime. Then I implemented a truly asymmetric mode with separate press and release times; upstream QMK's "asymmetric" option uses one value for both. Later I measured the switches themselves with Holdoff: across 50 taps on one NuPhy Pink switch, the median press bounced for 210 µs and the worst for 1.47 ms.
+
+## Wireless that wakes up
+
+Most bug reports were about sleep. In deep sleep the board stops its CPU and waits for a key row to wake it, so a key pressed in the instant before sleep would never wake it at all. The firmware now:
+
+- checks the rows before entering sleep, and stays awake if a key is already down;
+- queues the wake keystroke instead of dropping it;
+- restores the LEDs only after the system clock is back at full speed;
+- releases the RF wake pin from a timer instead of a blocking wait, measured from when the pin actually went high.
+
+## What people use
+
+- **Four boards** with VIA and non-VIA builds, wired and three-mode.
+- **SOCD** for W/S and A/D, toggled from the function row.
+- **Numeric battery display** on the F-row and number row.
+- **The complete Air75 V2 firmware**, which I wrote for this fork.
+- **Installation guides** rebuilt from archived copies after the community-written original went offline.

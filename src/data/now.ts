@@ -13,27 +13,16 @@ export const now: { updated: string; items: NowItem[] } = {
 	updated: "2026-12-20",
 	items: [
 		{
-			status: "Building",
-			title: "Holdoff",
-			note: "Browser oscilloscope workstation for the Hantek 6204BD. Started in December 2026 and in active development.",
-			href: "/projects/holdoff/",
-		},
-		{
 			status: "Releasing",
-			title: "Z790 AORUS profile reader",
-			note: "Read-only TUI for Gigabyte Z790 AORUS MASTER X BIOS profiles. Getting the repository ready to go public.",
-			href: "/projects/z790-aorus-profile-reader/",
+			title: "NuPhy firmware 2.0.0",
+			note: "Getting the next major release ready. The Halo LED frames now go out from a driver thread so lighting can't stall the key scan, RF frames are length-checked, and the build is pinned to QMK 0.34.8.",
+			href: "/projects/qmk-firmware/",
 		},
 		{
-			status: "Writing",
-			title: "First notebook posts",
-			note: "Starting with AI coding harnesses: how agents are wired, and what tuning them changes.",
-			href: "#blog",
-		},
-		{
-			status: "Day job",
-			title: "Viessmann / Carrier Global",
-			note: "IoT backend: MQTT and EMQX for millions of HVAC device events a day.",
+			status: "Tuning",
+			title: "Holdoff calibration",
+			note: "Chasing zero drift on the 6204BD: measuring cold-start and reconnect offsets per channel and range, and matching the Windows driver's voltage scaling before any calibration gets written back to the scope.",
+			href: "/projects/holdoff/",
 		},
 	],
 };
