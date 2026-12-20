@@ -11,7 +11,9 @@ interface Props {
 }
 
 const { shots, start } = Astro.props;
-const items = await Promise.all(shots.map(async (shot) => ({ ...shot, full: await fullSize(shot.src) })));
+const items = await Promise.all(
+	shots.map(async (shot) => ({ ...shot, full: await fullSize(shot.src) })),
+);
 const total = start + shots.length - 1;
 const pad = (n: number) => String(n).padStart(2, "0");
 ---

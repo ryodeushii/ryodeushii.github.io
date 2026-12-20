@@ -1,13 +1,15 @@
-// Prints the built /cv/ page to dist/cv/evgeny-kapusta-cv.pdf with headless Chrome.
-// Runs after `astro build`: serves dist with `astro preview`, prints, stops the server.
-// Any failure exits non-zero so the build fails instead of shipping a stale or missing PDF.
+// Runs after `astro build` with headless Chrome against `astro preview`:
+// - prints /cv/ to dist/cv/evgeny-kapusta-cv.pdf;
+// - rasterizes each dist/og/<id>.svg social card to dist/og/<id>.png (social sites reject SVG).
+// Any failure exits non-zero so the build fails instead of shipping stale or missing files.
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, statSync } from "node:fs";
+import { existsSync, readdirSync, statSync } from "node:fs";
 import { createServer } from "node:net";
 import { resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 
 const OUT = resolve("dist/cv/evgeny-kapusta-cv.pdf");
+const OG_DIR = resolve("dist/og");
 const CANDIDATES = ["google-chrome-stable", "google-chrome", "chromium"];
 
 function findChrome() {
@@ -67,7 +69,8 @@ function run(cmd, args) {
 const chrome = findChrome();
 const port = await freePort();
 // 127.0.0.1 rather than localhost: avoids an IPv6-first resolution the server is not bound to.
-const url = `http://127.0.0.1:${port}/cv/`;
+const origin = `http://127.0.0.1:${port}`;
+const url = `${origin}/cv/`;
 const server = spawn(
 	process.execPath,
 	// --ignore-lock keeps the server in the foreground (Astro backgrounds it when it detects a coding
@@ -99,10 +102,30 @@ try {
 	if (!existsSync(OUT) || statSync(OUT).size < 10_000)
 		throw new Error(`PDF missing or empty: ${OUT}`);
 	console.log(
-		`cv-pdf: wrote ${OUT} (${Math.round(statSync(OUT).size / 1024)} KiB)`,
+		`postbuild: wrote ${OUT} (${Math.round(statSync(OUT).size / 1024)} KiB)`,
 	);
+
+	const cards = existsSync(OG_DIR)
+		? readdirSync(OG_DIR).filter((f) => f.endsWith(".svg"))
+		: [];
+	for (const card of cards) {
+		const png = resolve(OG_DIR, card.replace(/\.svg$/, ".png"));
+		await run(chrome, [
+			"--headless",
+			"--disable-gpu",
+			"--no-sandbox",
+			"--hide-scrollbars",
+			"--window-size=1200,630",
+			"--virtual-time-budget=5000",
+			`--screenshot=${png}`,
+			`${origin}/og/${card}`,
+		]);
+		if (!existsSync(png) || statSync(png).size < 5_000)
+			throw new Error(`Social card missing or empty: ${png}`);
+	}
+	console.log(`postbuild: rendered ${cards.length} social card(s)`);
 } catch (err) {
-	console.error(`cv-pdf: ${err instanceof Error ? err.message : err}`);
+	console.error(`postbuild: ${err instanceof Error ? err.message : err}`);
 	process.exitCode = 1;
 } finally {
 	server.kill("SIGTERM");

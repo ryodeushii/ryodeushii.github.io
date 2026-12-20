@@ -21,8 +21,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
       # pnpm (version from package.json "packageManager") is detected from pnpm-lock.yaml.
-      # `pnpm run build` = astro build + scripts/cv-pdf.mjs, which prints the CV with the
-      # runner's preinstalled Google Chrome. GITHUB_TOKEN authenticates the build-time repo stats.
+      # `pnpm run build` = astro build + scripts/postbuild.mjs, which prints the CV PDF and
+      # rasterizes social cards with the runner's preinstalled Google Chrome.
+      # GITHUB_TOKEN authenticates the build-time repo stats.
       - name: Build and upload
         uses: withastro/action@v6
         with:

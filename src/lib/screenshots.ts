@@ -1,5 +1,5 @@
-import type { ImageMetadata } from "astro";
 import { getImage } from "astro:assets";
+import type { ImageMetadata } from "astro";
 
 export interface Screenshot {
 	src: ImageMetadata;

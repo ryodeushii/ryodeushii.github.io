@@ -1,6 +1,6 @@
 ---
-import { education, languages, profile, roles, skills } from "../../data/cv";
 import SectionRail from "../../components/SectionRail.astro";
+import { education, languages, profile, roles, skills } from "../../data/cv";
 import Base from "../../layouts/Base.astro";
 
 const pdf = "/cv/evgeny-kapusta-cv.pdf";
@@ -18,11 +18,19 @@ const contacts = [
 		href: "https://ryodeushii.github.io/",
 	},
 ];
-const jobId = (company: string) => `job-${company.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
+const jobId = (company: string) =>
+	`job-${company
+		.toLowerCase()
+		.replace(/[^a-z0-9]+/g, "-")
+		.replace(/^-|-$/g, "")}`;
 const sections = [
 	{ id: "about", label: "About" },
 	{ id: "experience", label: "Experience" },
-	...roles.map((r) => ({ id: jobId(r.company), label: r.company, minor: true })),
+	...roles.map((r) => ({
+		id: jobId(r.company),
+		label: r.company,
+		minor: true,
+	})),
 	{ id: "skills", label: "Skills" },
 	{ id: "education", label: "Education · Languages" },
 ];

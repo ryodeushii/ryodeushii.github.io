@@ -5,7 +5,7 @@
 	"packageManager": "pnpm@12.29.0",
 	"scripts": {
 		"dev": "astro dev",
-		"build": "astro build && node scripts/cv-pdf.mjs",
+		"build": "astro build && node scripts/postbuild.mjs",
 		"preview": "astro preview",
 		"check": "astro check && biome check .",
 		"format": "biome check --write ."
@@ -22,6 +22,7 @@
 	"devDependencies": {
 		"@astrojs/check": "^0.9.12",
 		"@biomejs/biome": "^2.6.11",
+		"@types/node": "^24.19.5",
 		"typescript": "^6.0.3"
 	}
 }

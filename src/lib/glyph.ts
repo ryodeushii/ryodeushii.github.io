@@ -68,7 +68,9 @@ export function glyph(id: string): Glyph {
 	}
 	const paths: [string, string, string] = ["", "", ""];
 	grid.forEach((tone, i) => {
-		if (tone) paths[tone - 1] += `M${i % GLYPH_SIZE} ${Math.floor(i / GLYPH_SIZE)}h1v1h-1z`;
+		if (tone)
+			paths[tone - 1] +=
+				`M${i % GLYPH_SIZE} ${Math.floor(i / GLYPH_SIZE)}h1v1h-1z`;
 	});
 	return { seed, paths };
 }

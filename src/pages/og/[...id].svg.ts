@@ -1,7 +1,7 @@
+import type { CollectionEntry } from "astro:content";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import type { APIRoute, GetStaticPaths } from "astro";
-import type { CollectionEntry } from "astro:content";
 import { profile } from "../../data/cv";
 import { getPosts } from "../../lib/blog";
 import { formatDate } from "../../lib/format";
@@ -20,8 +20,7 @@ const font = (file: string) =>
 	readFileSync(require.resolve(file)).toString("base64");
 const fonts = `@font-face{font-family:S;src:url(data:font/woff2;base64,${font("@fontsource-variable/newsreader/files/newsreader-latin-wght-normal.woff2")})}@font-face{font-family:M;src:url(data:font/woff2;base64,${font("@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2")})}`;
 
-const esc = (s: string) =>
-	s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
 /** Greedy word wrap by character count; Newsreader at 64px fits about 34 characters in 1040px. */
 function wrap(text: string, max: number, lines: number) {

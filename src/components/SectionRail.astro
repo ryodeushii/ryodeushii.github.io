@@ -27,7 +27,11 @@ const { items, label = "On this page" } = Astro.props;
 let major = 0;
 const rows = items.map((item) => {
 	if (!item.minor) major += 1;
-	return { ...item, group: major, num: item.minor ? "" : String(major).padStart(2, "0") };
+	return {
+		...item,
+		group: major,
+		num: item.minor ? "" : String(major).padStart(2, "0"),
+	};
 });
 ---
 
