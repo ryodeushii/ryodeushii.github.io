@@ -4,6 +4,7 @@ import PostList from "../components/PostList.astro";
 import ProjectIndex from "../components/ProjectIndex.astro";
 import TopicList from "../components/TopicList.astro";
 import { profile, roles } from "../data/cv";
+import { now } from "../data/now";
 import { elsewhere, topics } from "../data/site";
 import Base from "../layouts/Base.astro";
 import { getPosts } from "../lib/blog";
@@ -27,6 +28,33 @@ const firstYear = roles.at(-1)?.start.slice(-4);
 			<a href={`${profile.links.github}?tab=repositories`}>All repositories on GitHub<span aria-hidden="true"> ↗</span></a>
 		</p>
 	</ProjectIndex>
+
+	<section class="section" id="now" data-path="~/now" aria-labelledby="now-title">
+		<p class="section-tag"><span class="layer-id">L02–L04</span>In progress</p>
+		<header class="section-head">
+			<h2 id="now-title">Now</h2>
+			<p class="section-meta">
+				<span>updated <time datetime={now.updated}>{now.updated}</time></span>
+			</p>
+		</header>
+		<ul class="now">
+			{
+				now.items.map((item) => {
+					const body = (
+						<>
+							<span class="now-status mono">{item.status}</span>
+							<span class="now-title">{item.title}</span>
+							<span class="now-note">{item.note}</span>
+							<span class="now-arrow" aria-hidden="true">
+								{item.href ? "→" : ""}
+							</span>
+						</>
+					);
+					return <li>{item.href ? <a href={item.href}>{body}</a> : <div>{body}</div>}</li>;
+				})
+			}
+		</ul>
+	</section>
 
 	<section class="section" id="blog" data-path="~/blog" aria-labelledby="blog-title">
 		<p class="section-tag"><span class="layer-id">L04</span>AI tooling · Notes</p>
@@ -123,7 +151,7 @@ const firstYear = roles.at(-1)?.start.slice(-4);
 		for (const el of gsap.utils.toArray<HTMLElement>(".section-head h2, .contact-title")) {
 			gsap.from(el, { y: 28, opacity: 0, duration: 0.9, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 88%", once: true } });
 		}
-		const rows = ".toc li, .posts li, .jobs li, .contact-links li";
+		const rows = ".toc li, .now li, .posts li, .jobs li, .contact-links li";
 		gsap.set(rows, { y: 18, opacity: 0 });
 		ScrollTrigger.batch(rows, {
 			start: "top 94%",
@@ -150,6 +178,67 @@ const firstYear = roles.at(-1)?.start.slice(-4);
 	.work-more a:hover {
 		color: var(--text);
 		border-color: var(--accent);
+	}
+
+	.now {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	.now a,
+	.now div {
+		display: grid;
+		grid-template-columns: 140px minmax(0, 4fr) minmax(0, 6fr) 24px;
+		gap: 24px;
+		align-items: baseline;
+		padding: 18px 0;
+		border-bottom: 1px solid var(--border);
+		text-decoration: none;
+	}
+	.now-status {
+		display: inline-flex;
+		align-items: baseline;
+		gap: 10px;
+		font-size: 12px;
+		color: var(--faint);
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+	}
+	.now-status::before {
+		content: "";
+		flex: none;
+		width: 6px;
+		height: 6px;
+		border-radius: 1px;
+		background: var(--border);
+		transform: translateY(-1px);
+	}
+	.now a .now-status::before {
+		background: var(--accent);
+	}
+	.now-title {
+		font: 400 26px/1.15 var(--serif);
+		letter-spacing: -0.015em;
+		transition: color 0.2s;
+	}
+	.now-note {
+		color: var(--muted);
+		font-size: 15px;
+	}
+	.now-arrow {
+		justify-self: end;
+		color: var(--faint);
+		transition:
+			color 0.2s,
+			transform 0.35s var(--ease);
+	}
+	.now a:hover .now-title,
+	.now a:focus-visible .now-title,
+	.now a:hover .now-arrow {
+		color: var(--accent);
+	}
+	.now a:hover .now-arrow {
+		transform: translateX(3px);
 	}
 
 	.nb-layout {
@@ -298,6 +387,14 @@ const firstYear = roles.at(-1)?.start.slice(-4);
 		.nb-layout {
 			grid-template-columns: 1fr;
 		}
+		.now a,
+		.now div {
+			grid-template-columns: 110px minmax(0, 1fr) 24px;
+		}
+		.now-note {
+			grid-column: 2;
+			grid-row: 2;
+		}
 		.jobs li {
 			grid-template-columns: 110px minmax(0, 1fr);
 		}
@@ -306,6 +403,25 @@ const firstYear = roles.at(-1)?.start.slice(-4);
 		}
 	}
 	@media (max-width: 720px) {
+		.now a,
+		.now div {
+			grid-template-columns: minmax(0, 1fr) 24px;
+			gap: 6px 12px;
+		}
+		.now-status {
+			grid-column: 1 / -1;
+		}
+		.now-title {
+			font-size: 23px;
+		}
+		.now-note {
+			grid-column: 1;
+			grid-row: 3;
+		}
+		.now-arrow {
+			grid-column: 2;
+			grid-row: 2;
+		}
 		.jobs li {
 			grid-template-columns: 1fr;
 			gap: 4px;
