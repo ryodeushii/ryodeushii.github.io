@@ -8,7 +8,7 @@ stack: [C, QMK, ChibiOS, VIA]
 order: 1
 ---
 
-It started with my own Gem80: it double-typed and lagged, and its battery indicator always read full over Bluetooth. NuPhy publishes its QMK source, so I fixed the firmware myself. Other owners asked for the same fixes, and the fork now covers the Gem80, Halo75 V2, Halo96 V2 and Air75 V2, with a shared core and a release pipeline that builds 22 firmware targets.
+It started with my own Gem80: it double-typed and lagged, and its battery indicator always read full over Bluetooth. NuPhy publishes its QMK source, so I fixed the firmware myself. Other owners asked for the same fixes, and the fork now covers the Gem80, Halo75 V2, Halo96 V2 and Air75 V2.
 
 ## Latency: from 10.5 ms to 1.5 ms
 
@@ -22,17 +22,15 @@ The stock firmware worked around chatter with a stray delay. I removed it and mo
 
 ## Wireless that wakes up
 
-Most bug reports were about sleep. In deep sleep the board stops its CPU and waits for a key row to wake it, so a key pressed in the instant before sleep would never wake it at all. The firmware now:
+Many of the bugs were about sleep. In deep sleep the board stops its CPU and waits for a key row to wake it, so a key pressed in the instant before sleep would never wake it at all. The firmware now:
 
 - checks the rows before entering sleep, and stays awake if a key is already down;
 - queues the wake keystroke instead of dropping it;
 - restores the LEDs only after the system clock is back at full speed;
 - releases the RF wake pin from a timer instead of a blocking wait, measured from when the pin actually went high.
 
-## What people use
+## One codebase for four boards
 
-- **Four boards** with VIA and non-VIA builds, wired and three-mode.
-- **SOCD** for W/S and A/D, toggled from the function row.
-- **Numeric battery display** on the F-row and number row.
-- **The complete Air75 V2 firmware**, which I wrote for this fork.
-- **Installation guides** rebuilt from archived copies after the community-written original went offline.
+Each board started as its own copy of the vendor code, so every fix had to be made four times. I pulled the shared parts (power, wireless, lighting and the LED drivers) into a common core that all four boards build on, using the Gem80 as the reference. I also wrote the complete Air75 V2 firmware for this fork. Each release now builds 22 firmware files from one manifest, pinned to a specific upstream QMK version: VIA and plain builds, wired and three-mode.
+
+When the community-written installation guide went offline, I rebuilt it from archived copies, so new owners still have a way to flash and recover their boards.
