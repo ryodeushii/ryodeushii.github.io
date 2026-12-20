@@ -1,0 +1,61 @@
+---
+import { GLYPH_SIZE, glyph } from "../lib/glyph";
+
+interface Props {
+	/** Post id: the glyph's seed. */
+	id: string;
+	/** Rendered px; a multiple of 9 (7 cells + 1 cell of padding each side) keeps cells on whole pixels. */
+	size?: number;
+	class?: string;
+}
+
+const { id, size = 45, class: className } = Astro.props;
+const { paths } = glyph(id);
+const box = GLYPH_SIZE + 2;
+---
+
+<svg
+	class:list={["glyph", className]}
+	width={size}
+	height={size}
+	viewBox={`-1 -1 ${box} ${box}`}
+	shape-rendering="crispEdges"
+	aria-hidden="true"
+	focusable="false"
+>
+	{paths.map((d, i) => d && <path class={`t${i + 1}`} d={d} />)}
+</svg>
+
+<style>
+	.glyph {
+		display: block;
+		flex: none;
+		background: var(--surface);
+		box-shadow: inset 0 0 0 1px var(--border);
+		transition: box-shadow 0.2s var(--ease);
+	}
+	.t1 {
+		fill: var(--accent);
+	}
+	.t2 {
+		fill: color-mix(in srgb, var(--accent) 34%, var(--surface));
+	}
+	.t3 {
+		fill: color-mix(in srgb, var(--faint) 55%, var(--surface));
+	}
+	@media print {
+		.glyph {
+			background: none;
+			box-shadow: inset 0 0 0 1px #ccc;
+		}
+		.t1 {
+			fill: #000;
+		}
+		.t2 {
+			fill: #888;
+		}
+		.t3 {
+			fill: #ccc;
+		}
+	}
+</style>

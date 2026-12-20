@@ -1,9 +1,11 @@
 ---
 import { type CollectionEntry, render } from "astro:content";
+import Glyph from "../../components/Glyph.astro";
 import { profile } from "../../data/cv";
 import Base from "../../layouts/Base.astro";
 import { getPosts } from "../../lib/blog";
 import { formatDate } from "../../lib/format";
+import { glyph, seedLabel } from "../../lib/glyph";
 
 export async function getStaticPaths() {
 	const posts = await getPosts();
@@ -25,11 +27,16 @@ const { Content, headings } = await render(post);
 const words = (post.body ?? "").split(/\s+/).filter(Boolean).length;
 const minutes = Math.max(1, Math.round(words / 230));
 const toc = headings.filter((h) => h.depth === 2);
+const seed = seedLabel(glyph(post.id).seed);
 ---
 
-<Base title={title} description={description} type="article" published={pubDate}>
+<Base title={title} description={description} type="article" published={pubDate} image={`/og/${post.id}.svg`}>
 	<article class="post wrap" data-path={`~/blog/${post.id}`}>
 		<header class="post-head">
+			<div class="mark">
+				<Glyph id={post.id} size={144} class="mark-glyph" />
+				<p class="mark-seed mono">glyph<br />{seed}</p>
+			</div>
 			<p class="meta mono">
 				<a href="/blog/">Notebook</a>
 				<span aria-hidden="true">/</span>
@@ -107,6 +114,26 @@ const toc = headings.filter((h) => h.depth === 2);
 		max-width: 68ch;
 		margin-inline: auto;
 		font: 400 19px/1.55 var(--serif);
+	}
+	.mark {
+		display: flex;
+		align-items: flex-end;
+		gap: 16px;
+		margin: 0 0 32px;
+	}
+	.mark-seed {
+		margin: 0;
+		font-size: 11px;
+		line-height: 1.6;
+		letter-spacing: 0.04em;
+		color: var(--faint);
+		font-variant-numeric: tabular-nums;
+	}
+	@media (max-width: 720px) {
+		.mark-glyph {
+			width: 108px;
+			height: 108px;
+		}
 	}
 	.meta {
 		display: flex;
