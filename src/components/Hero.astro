@@ -19,6 +19,21 @@ const tracePath = (() => {
 	return `M${pts.join(" L")}`;
 })();
 
+// L02 captured edge: a quiet baseline with one triggered spike and its ringing. The spike sits at
+// x = 190, under the TP1 probe point where the signal link from L01 lands (see --sx below).
+const capturePath = (() => {
+	const pts: string[] = [];
+	for (let i = 0; i <= 400; i++) {
+		const x = i * 0.8;
+		const d = x - 190;
+		let y = 82 + 0.35 * Math.sin(i * 0.9) + 0.5 * Math.sin(i * 0.19);
+		if (d >= -3 && d < 0) y -= 62 * ((d + 3) / 3);
+		else if (d >= 0) y -= 62 * Math.exp(-d / 10) * Math.cos(d * 0.5);
+		pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+	}
+	return `M${pts.join(" L")}`;
+})();
+
 const layers = [
 	{
 		n: 4,
@@ -73,50 +88,73 @@ const layers = [
 		</div>
 
 		<div class="stack-stage">
-			<div class="rig" data-rig>
-				<div class="layer is-active" style="--i:0" data-layer="1">
-					<div class="plane plane-fw" aria-hidden="true">
-						<span class="silk">L01 · FIRMWARE</span>
-						<div class="keygrid"></div>
-						<span class="silk silk-br">QMK · nuphy-keyboards</span>
-					</div>
-					<i class="anchor" aria-hidden="true"></i>
-				</div>
-				<div class="layer" style="--i:1" data-layer="2">
-					<div class="plane plane-hw" aria-hidden="true">
-						<span class="silk">L02 · HARDWARE</span>
-						<svg class="trace" viewBox="0 -10 320 110" preserveAspectRatio="none"><path d={tracePath}></path></svg>
-						<span class="silk silk-br">CH1 · 6204BD</span>
-					</div>
-					<i class="anchor" aria-hidden="true"></i>
-				</div>
-				<div class="layer" style="--i:2" data-layer="3">
-					<div class="plane plane-be" aria-hidden="true">
-						<span class="silk">L03 · BACKEND</span>
-						<div class="lanes">
-							<span>devices/+/telemetry</span><span>devices/+/state</span><span>devices/+/cmd</span><span>fleet/events</span>
+			<div class="tilt" data-tilt>
+				<div class="rig" data-rig>
+					<div class="layer" style="--i:0" data-layer="1">
+						<div class="drift">
+							<div class="plane plane-fw" aria-hidden="true">
+								<span class="silk">L01 · FIRMWARE</span>
+								<div class="keygrid"><i class="scan"></i><i class="key"></i></div>
+								<span class="silk silk-br">QMK · nuphy-keyboards</span>
+							</div>
+							<i class="link" aria-hidden="true"><b class="link-hot"></b><b class="pulse"></b></i>
 						</div>
-						<span class="silk silk-br">MQTT · EMQX · k8s</span>
+						<i class="anchor" aria-hidden="true"></i>
 					</div>
-					<i class="anchor" aria-hidden="true"></i>
-				</div>
-				<div class="layer" style="--i:3" data-layer="4">
-					<div class="plane plane-ai" aria-hidden="true">
-						<span class="silk">L04 · AI TOOLING</span>
-						<div class="prompt">
-							<span>&gt; harness.tune(model, tools)</span><span>&gt; agent.run --plan --verify</span><span>&gt; eval diff --against main</span>
+					<div class="layer" style="--i:1" data-layer="2">
+						<div class="drift">
+							<div class="plane plane-hw" aria-hidden="true">
+								<span class="silk">L02 · HARDWARE</span>
+								<svg class="trace trace-idle" viewBox="0 -10 320 110" preserveAspectRatio="none"><path d={tracePath}></path></svg>
+								<svg class="trace trace-cap" viewBox="0 -10 320 110" preserveAspectRatio="none"><path d={capturePath}></path></svg>
+								<span class="tp"><i class="tp-ring"></i><span class="tp-label">TP1</span></span>
+								<span class="silk silk-br">CH1 · 6204BD</span>
+							</div>
+							<i class="link" aria-hidden="true"><b class="link-hot"></b><b class="pulse"></b></i>
 						</div>
-						<span class="silk silk-br">agents · harnesses</span>
+						<i class="anchor" aria-hidden="true"></i>
 					</div>
-					<i class="anchor" aria-hidden="true"></i>
+					<div class="layer" style="--i:2" data-layer="3">
+						<div class="drift">
+							<div class="plane plane-be" aria-hidden="true">
+								<span class="silk">L03 · BACKEND</span>
+								<div class="lanes">
+									<span style="--f:1">devices/+/telemetry</span>
+									<span style="--f:2.5">devices/+/state</span>
+									<span style="--f:4">devices/+/cmd</span>
+									<span class="lane-hot" style="--f:5.5">devices/+/events<b class="lane-n">seq 48211</b></span>
+								</div>
+								<span class="packet-run"><i class="packet"></i></span>
+								<span class="silk silk-br">MQTT · EMQX · k8s</span>
+							</div>
+							<i class="link link-end" aria-hidden="true"><b class="link-hot"></b><b class="pulse"></b></i>
+						</div>
+						<i class="anchor" aria-hidden="true"></i>
+					</div>
+					<div class="layer" style="--i:3" data-layer="4">
+						<div class="drift">
+							<div class="plane plane-ai" aria-hidden="true">
+								<span class="silk">L04 · AI TOOLING</span>
+								<div class="prompt">
+									<span>&gt; harness.tune(model, tools)</span><span>&gt; agent.run --plan --verify</span><span>&gt; eval diff --against main</span>
+								</div>
+								<span class="typed"><span class="typed-text">&gt; agent.watch devices/+/events</span><i class="cursor"></i></span>
+								<span class="silk silk-br">agents · harnesses</span>
+							</div>
+						</div>
+						<i class="anchor" aria-hidden="true"></i>
+					</div>
+					<div class="ground" aria-hidden="true"></div>
 				</div>
-				<div class="ground" aria-hidden="true"></div>
 			</div>
+			<button class="signal-toggle mono" type="button" data-signal-toggle hidden>
+				<span class="st-icon" aria-hidden="true"></span><span class="st-label">Pause signal</span>
+			</button>
 			<!-- Leader-line callouts: a flat 2D overlay positioned from each layer's projected corner. -->
 			<nav class="callouts" aria-label="Layers">
 				{
 					layers.map((l) => (
-						<a class:list={["callout", { "is-active": l.n === 1 }]} href={l.href} data-for={l.n}>
+						<a class="callout" href={l.href} data-for={l.n}>
 							<span class="leader" aria-hidden="true" />
 							<span class="callout-text">
 								<span class="callout-id">{l.id}</span>
@@ -144,10 +182,11 @@ const layers = [
 </section>
 
 <script>
+	import { startSignal } from "../scripts/hero-signal";
 	import { gsap, ScrollTrigger } from "../scripts/motion";
 
 	const rig = document.querySelector<HTMLElement>("[data-rig]");
-	const stage = rig?.parentElement;
+	const stage = rig?.closest<HTMLElement>(".stack-stage");
 	if (rig && stage) {
 		const layers = Array.from(rig.querySelectorAll<HTMLElement>(".layer"));
 		const anchors = layers.map((l) => l.querySelector(".anchor") as HTMLElement);
@@ -210,9 +249,11 @@ const layers = [
 			{
 				desktop: "(min-width: 900px) and (prefers-reduced-motion: no-preference)",
 				mobile: "(max-width: 899px) and (prefers-reduced-motion: no-preference)",
+				tilt: "(min-width: 900px) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
 			},
 			(ctx) => {
 				const desktop = ctx.conditions?.desktop;
+				const stopSignal = startSignal({ stage, setActive, tilt: !!ctx.conditions?.tilt });
 				const intro = gsap.timeline({ defaults: { ease: "power3.out" } });
 				if (h1) intro.from(splitWords(h1), { yPercent: 40, opacity: 0, duration: 0.9, stagger: 0.045 });
 				intro
@@ -221,7 +262,7 @@ const layers = [
 					.from(".callouts", { opacity: 0, duration: 0.6, ease: "none" }, 0.9);
 
 				if (desktop) {
-					// Pinned scrub: the layers separate further and rotate; each lights up in turn, firmware first.
+					// Pinned scrub: the layers separate further and rotate. Highlighting belongs to the signal loop.
 					const cs = getComputedStyle(rig);
 					const from = Object.fromEntries(["--gap", "--rz", "--rx"].map((k) => [k, cs.getPropertyValue(k).trim()]));
 					gsap
@@ -232,12 +273,11 @@ const layers = [
 								end: "+=120%",
 								pin: true,
 								scrub: 0.6,
-								onUpdate: (st) => setActive(Math.min(4, 1 + Math.floor(st.progress * 4))),
 							},
 						})
 						.fromTo(rig, from, { "--gap": "104px", "--rz": "-24deg", "--rx": "62deg", ease: "none", duration: 1 });
 				}
-				return () => setActive(1);
+				return stopSignal;
 			},
 		);
 		document.fonts.ready.then(() => ScrollTrigger.refresh());
@@ -335,6 +375,15 @@ const layers = [
 		display: grid;
 		place-items: center;
 	}
+	/* Pointer tilt lives here so it never shares a transform with the scroll-driven rig. */
+	.tilt {
+		grid-area: 1 / 1;
+		width: 100%;
+		height: 100%;
+		display: grid;
+		place-items: center;
+		transform-style: preserve-3d;
+	}
 	.rig {
 		--rx: 58deg;
 		--rz: -38deg;
@@ -348,10 +397,23 @@ const layers = [
 		transform: translateY(40px) rotateX(var(--rx)) rotateZ(var(--rz));
 	}
 	.layer {
+		/* Signal column in plane coordinates: key column 9 / row 5 of the L01 matrix (--sx, --sy),
+		   and the left end of the L03 lane under the L04 prompt caret (--lx). Percentages resolve on
+		   the element that uses them. */
+		--sx: calc(16px + (100% - 32px) * 0.59375);
+		--sy: calc(34px + (100% - 64px) * 0.916667);
+		--lx: 22px;
 		position: absolute;
 		inset: 0;
 		transform-style: preserve-3d;
 		transform: translateZ(calc(var(--i) * var(--gap) * var(--open)));
+	}
+	/* Idle drift wrapper: the loop animates this, the scrub animates .layer/.rig.
+	   .anchor stays outside it so the callouts follow scrub and tilt but not the drift. */
+	.drift {
+		position: absolute;
+		inset: 0;
+		transform-style: preserve-3d;
 	}
 	.plane {
 		position: absolute;
@@ -395,6 +457,58 @@ const layers = [
 		border-right: 1px solid rgba(238, 232, 222, 0.13);
 		border-bottom: 1px solid rgba(238, 232, 222, 0.13);
 	}
+	.scan {
+		position: absolute;
+		left: 0;
+		right: 0;
+		top: 0;
+		height: calc(100% / 6);
+		background: linear-gradient(to right, transparent, rgba(108, 207, 224, 0.22) 40%, rgba(108, 207, 224, 0.22) 60%, transparent);
+		opacity: 0;
+	}
+	.key {
+		position: absolute;
+		left: calc(100% / 16 * 9 + 2px);
+		top: calc(100% / 6 * 5 + 2px);
+		width: calc(100% / 16 - 3px);
+		height: calc(100% / 6 - 3px);
+		border-radius: 2px;
+		background: var(--accent);
+		box-shadow: 0 0 14px 2px rgba(108, 207, 224, 0.55);
+	}
+	/* Vertical signal link: stands on its layer at (--sx, --sy) and reaches the next layer up. */
+	.link {
+		position: absolute;
+		left: var(--sx);
+		top: var(--sy);
+		width: 2px;
+		margin-left: -1px;
+		height: calc(var(--gap) * var(--open));
+		overflow: hidden;
+		transform-origin: 50% 0;
+		transform: rotateX(90deg);
+		background: rgba(108, 207, 224, 0.2);
+	}
+	.link-end {
+		left: var(--lx);
+	}
+	.link-hot,
+	.pulse {
+		position: absolute;
+		left: 0;
+		right: 0;
+		top: 0;
+	}
+	.link-hot {
+		bottom: 0;
+		background: var(--accent);
+		opacity: 0.6;
+	}
+	.pulse {
+		height: 28%;
+		background: linear-gradient(to bottom, transparent, #e6fbff);
+		transform: translateY(-100%);
+	}
 	.trace {
 		position: absolute;
 		left: 14px;
@@ -410,18 +524,84 @@ const layers = [
 		vector-effect: non-scaling-stroke;
 		transition: stroke 0.35s;
 	}
+	.trace-idle {
+		opacity: 0.22;
+	}
+	.trace-cap path {
+		stroke: var(--accent);
+	}
+	.tp {
+		position: absolute;
+		left: var(--sx);
+		top: var(--sy);
+	}
+	.tp::before {
+		content: "";
+		position: absolute;
+		left: -3px;
+		top: -3px;
+		width: 6px;
+		height: 6px;
+		border-radius: 50%;
+		border: 1px solid var(--faint);
+	}
+	.tp-ring {
+		position: absolute;
+		left: -9px;
+		top: -9px;
+		width: 18px;
+		height: 18px;
+		border-radius: 50%;
+		border: 1px solid var(--accent);
+	}
+	.tp-label {
+		position: absolute;
+		left: 9px;
+		top: -6px;
+		font: 8.5px var(--mono);
+		color: var(--faint);
+		letter-spacing: 0.06em;
+	}
+	/* Lanes share the key grid's vertical rhythm so the hot lane's wire sits at --sy. */
 	.lanes {
 		position: absolute;
-		inset: 40px 14px 34px;
-		display: flex;
-		flex-direction: column;
-		justify-content: space-between;
+		inset: 34px 14px 30px;
 	}
-	.lanes span {
+	.lanes > span {
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: calc(100% * (1 - var(--f) / 6));
 		font: 9.5px var(--mono);
 		color: var(--faint);
 		border-bottom: 1px dashed rgba(238, 232, 222, 0.16);
 		padding-bottom: 6px;
+	}
+	.lane-hot {
+		display: flex;
+		justify-content: space-between;
+	}
+	.lane-n {
+		font-weight: 400;
+		font-variant-numeric: tabular-nums;
+	}
+	/* The packet's head sits on the run's left edge; the run slides from --sx back to --lx. */
+	.packet-run {
+		position: absolute;
+		left: var(--lx);
+		top: var(--sy);
+		width: calc(var(--sx) - var(--lx));
+		height: 0;
+		transform: translateX(40%);
+	}
+	.packet {
+		position: absolute;
+		left: -4px;
+		top: -2px;
+		width: 40px;
+		height: 4px;
+		border-radius: 2px;
+		background: linear-gradient(to right, #e6fbff 0 4px, var(--accent) 4px 10px, rgba(108, 207, 224, 0.35) 10px, transparent);
 	}
 	.prompt {
 		position: absolute;
@@ -430,9 +610,83 @@ const layers = [
 		flex-direction: column;
 		gap: 14px;
 	}
-	.prompt span {
+	.prompt > span,
+	.typed {
 		font: 10.5px var(--mono);
 		color: var(--muted);
+	}
+	.typed {
+		position: absolute;
+		left: 16px;
+		bottom: calc(100% - var(--sy) + 3px);
+		white-space: pre;
+	}
+	.cursor {
+		display: inline-block;
+		width: 1ch;
+		height: 1.2em;
+		margin-left: 1px;
+		vertical-align: -0.25em;
+		background: var(--accent);
+	}
+
+	/* Live loop: start from the idle stack; the signal timeline reveals each piece. */
+	.is-live .key,
+	.is-live .link-hot,
+	.is-live .trace-cap,
+	.is-live .tp-ring,
+	.is-live .packet,
+	.is-live .cursor {
+		opacity: 0;
+	}
+	.is-live .trace-idle {
+		opacity: 1;
+	}
+	.is-live .packet-run {
+		transform: none;
+	}
+	.is-live .cursor {
+		transform: translateX(calc((var(--typed, 0) - var(--n, 0)) * 1ch));
+	}
+
+	.signal-toggle {
+		position: absolute;
+		right: 0;
+		bottom: 0;
+		z-index: 3;
+		display: inline-flex;
+		align-items: center;
+		gap: 9px;
+		padding: 7px 11px;
+		font-size: 10.5px;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--faint);
+		background: var(--bg);
+		border: 1px solid var(--border);
+		border-radius: 4px;
+		cursor: pointer;
+		transition:
+			color 0.2s,
+			border-color 0.2s;
+	}
+	.signal-toggle[hidden] {
+		display: none;
+	}
+	.signal-toggle:hover,
+	.signal-toggle:focus-visible {
+		color: var(--text);
+		border-color: var(--faint);
+	}
+	.st-icon {
+		width: 7px;
+		height: 8px;
+		border-inline: 2px solid currentColor;
+	}
+	.signal-toggle[data-state="paused"] .st-icon {
+		border: 0;
+		background: currentColor;
+		clip-path: polygon(0 0, 100% 50%, 0 100%);
 	}
 	.anchor {
 		position: absolute;
@@ -532,38 +786,42 @@ const layers = [
 		text-decoration: underline;
 		text-underline-offset: 3px;
 	}
+	/* Lit: the layer the signal is on. Without the live loop (no JS, reduced motion) every layer is
+	   lit, a static frame of the whole path. */
 	.callout:hover .leader,
-	.callout.is-active .leader {
+	:is(.callout.is-active, .stack-stage:not(.is-live) .callout) .leader {
 		background: var(--accent);
 	}
 	.callout:hover .leader::before,
-	.callout.is-active .leader::before {
+	:is(.callout.is-active, .stack-stage:not(.is-live) .callout) .leader::before {
 		border-color: var(--accent);
 		background: var(--accent);
 	}
-	.layer.is-active .plane {
+	:is(.layer.is-active, .stack-stage:not(.is-live) .layer) .plane {
 		border-color: rgba(108, 207, 224, 0.7);
 		background-color: rgba(28, 27, 25, 0.62);
 	}
-	.layer.is-active .silk:not(.silk-br),
-	.callout.is-active .callout-id,
-	.callout.is-active .callout-name {
+	:is(.layer.is-active, .stack-stage:not(.is-live) .layer) :is(.silk:not(.silk-br), .tp-label),
+	:is(.callout.is-active, .stack-stage:not(.is-live) .callout) :is(.callout-id, .callout-name) {
 		color: var(--accent);
 	}
-	.layer.is-active .trace path {
+	:is(.layer.is-active, .stack-stage:not(.is-live) .layer) .trace path {
 		stroke: var(--accent);
 	}
-	.layer.is-active .keygrid {
+	:is(.layer.is-active, .stack-stage:not(.is-live) .layer) .tp::before {
+		border-color: var(--accent);
+	}
+	:is(.layer.is-active, .stack-stage:not(.is-live) .layer) .keygrid {
 		background-image:
 			linear-gradient(to right, rgba(108, 207, 224, 0.4) 1px, transparent 1px),
 			linear-gradient(to bottom, rgba(108, 207, 224, 0.4) 1px, transparent 1px);
 		border-color: rgba(108, 207, 224, 0.4);
 	}
-	.layer.is-active .lanes span {
+	:is(.layer.is-active, .stack-stage:not(.is-live) .layer) .lanes > span {
 		color: var(--accent);
 		border-color: rgba(108, 207, 224, 0.45);
 	}
-	.layer.is-active .prompt span {
+	:is(.layer.is-active, .stack-stage:not(.is-live) .layer) :is(.prompt > span, .typed) {
 		color: var(--accent);
 	}
 
@@ -613,15 +871,22 @@ const layers = [
 			font-size: 8px;
 		}
 		.silk-br,
-		.lanes span:nth-child(n + 3),
-		.prompt span:nth-child(3) {
+		.tp-label,
+		.lanes > span:nth-child(2),
+		.lanes > span:nth-child(3),
+		.prompt > span:nth-child(3) {
 			display: none;
 		}
-		.prompt span {
+		.prompt > span,
+		.typed {
 			font-size: 8.5px;
 		}
-		.lanes span {
+		.lanes > span {
 			font-size: 8px;
+			padding-bottom: 4px;
+		}
+		.signal-toggle {
+			bottom: 8px;
 		}
 		.layer-index {
 			display: block;
