@@ -36,7 +36,11 @@ const sections = [
 ];
 ---
 
-<Base title="CV" description={`${profile.name}, ${profile.title} in ${profile.location}. ${profile.about}`} type="profile">
+<Base
+	title="CV"
+	description={`${profile.name}, ${profile.title.toLowerCase()} in ${profile.location.split(",")[0]} with 10+ years of backend experience in Node.js, TypeScript and Go.`}
+	type="profile"
+>
 	<article class="cv wrap" data-path="~/cv">
 		<header class="cv-head">
 			<p class="eyebrow mono"><span>Curriculum vitae</span><span>{profile.location}</span></p>

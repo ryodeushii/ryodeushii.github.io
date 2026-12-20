@@ -21,7 +21,7 @@ export const profile = {
 		coffee: "https://buymeacoffee.com/ryodeushii",
 	},
 	about:
-		"Backend engineer with 10+ years in Node.js, TypeScript and Go. Today I build device connectivity for HVAC equipment at Viessmann / Carrier: an MQTT-SN broker, message routing on EMQX and fleet provisioning. Before that, trade execution, real-time logistics and search. Outside work I maintain custom firmware for four NuPhy keyboards, reducing average USB key latency on the Gem80 from about 9.4 ms to 1.5 ms, and reverse-engineer USB hardware, from oscilloscopes to audio interfaces.",
+		"Backend engineer with 10+ years of experience, mostly in Node.js, TypeScript and Go. At Viessmann / Carrier Global, I build the services that connect HVAC equipment to an IoT platform: an MQTT-SN broker, message routing on EMQX and fleet provisioning. Before that, I worked on trade execution, real-time logistics and search. Outside work, I maintain custom firmware for four NuPhy keyboards, cutting average USB key latency on the Gem80 from about 9.4 ms to 1.5 ms. I also reverse-engineer USB devices, from oscilloscopes to audio interfaces.",
 };
 
 export const skills: Record<string, string[]> = {
@@ -50,12 +50,12 @@ export const roles: Role[] = [
 		start: "Jan 2023",
 		end: "Present",
 		summary:
-			"Device connectivity for an IoT platform that handles millions of HVAC device events a day across global markets.",
+			"Connectivity services for an IoT platform that processes millions of events from HVAC equipment worldwide every day.",
 		highlights: [
-			"Built an in-house MQTT-SN broker that brings resource-constrained devices onto the platform",
+			"Built an in-house MQTT-SN broker that connects resource-constrained devices to the platform",
 			"Built high-throughput MQTT message routing on EMQX",
-			"Designed the connectivity, access-control and traffic-forwarding pipelines behind real-time device monitoring and control in the mobile apps",
-			"Built device provisioning and onboarding workflows that cut manual setup for large fleets",
+			"Designed the connectivity, access-control and traffic-forwarding pipelines that let the mobile apps monitor and control devices in real time",
+			"Built device provisioning and onboarding workflows that reduce manual setup for large fleets",
 			"Run the services on Kubernetes with Jenkins-based CI/CD",
 		],
 		stack: [
@@ -77,12 +77,12 @@ export const roles: Role[] = [
 		start: "Aug 2021",
 		end: "Jan 2023",
 		summary:
-			"Backend for a grocery delivery platform working to a 15–25 minute delivery SLA.",
+			"Backend for a grocery delivery platform that promised delivery within 15–25 minutes.",
 		highlights: [
-			"Introduced Go (Echo) services alongside Node.js for the performance-critical order-processing paths",
-			"Built real-time order tracking over WebSockets, so customers see fulfillment as it happens",
-			"Built inventory and catalog search on Elasticsearch with full-text and faceted discovery",
-			"Automated build and release with GitHub Actions",
+			"Introduced Go services (Echo) alongside Node.js for performance-critical order processing",
+			"Built real-time order tracking over WebSockets so customers could follow each order through fulfillment",
+			"Built full-text and faceted search for inventory and the product catalog on Elasticsearch",
+			"Automated builds and releases with GitHub Actions",
 		],
 		stack: [
 			"Go",
@@ -102,11 +102,11 @@ export const roles: Role[] = [
 		start: "Mar 2021",
 		end: "Aug 2021",
 		summary:
-			"Sweden's largest beauty and health booking platform: 4M+ monthly consumers and 20,000+ specialists.",
+			"Sweden's largest beauty and health booking platform at the time, with 4M+ monthly consumers and 20,000+ specialists.",
 		highlights: [
-			"Built geolocation-based specialist search on Elasticsearch",
-			"Moved high-volume booking work off the request path onto Amazon SQS",
-			"Shipped containerized services to Amazon ECS/ECR through CircleCI",
+			"Built location-based specialist search on Elasticsearch",
+			"Moved high-volume booking work off the request path into asynchronous Amazon SQS queues",
+			"Automated container builds to Amazon ECR and service deployments to Amazon ECS via CircleCI",
 		],
 		stack: [
 			"Node.js",
@@ -125,7 +125,7 @@ export const roles: Role[] = [
 		start: "Apr 2020",
 		end: "Feb 2021",
 		summary:
-			"Crypto copy-trading: investors' accounts automatically mirror experienced traders' strategies.",
+			"Crypto copy-trading platform that automatically mirrors experienced traders' strategies in investors' accounts.",
 		highlights: [
 			"Designed and built the low-latency trade execution engine in Go",
 			"Integrated multiple exchange APIs for real-time execution and portfolio sync",
@@ -149,11 +149,12 @@ export const roles: Role[] = [
 		title: "Senior Software Engineer",
 		start: "Nov 2019",
 		end: "Mar 2020",
-		summary: "Personalized meal plans and the mobile app backend.",
+		summary:
+			"Backend for a mobile nutrition app that generates personalized meal plans.",
 		highlights: [
-			"Built the Go service that generates personalized 7–40 day meal plans from caloric goals and a large recipe database",
-			"Split plan generation into its own microservice to cut latency under load",
-			"Built the mobile APIs for barcode scanning, food tracking, weight logging and goals, with Google and Facebook sign-in",
+			"Built the Go service that generates personalized 7–40 day meal plans from users' calorie targets and a large recipe database",
+			"Moved plan generation into a separate service to reduce latency under load",
+			"Built the mobile APIs for barcode scanning, food tracking, weight logging and goal tracking, and integrated Google and Facebook sign-in",
 		],
 		stack: [
 			"Go",
@@ -175,8 +176,8 @@ export const roles: Role[] = [
 		highlights: [
 			"Built strongly typed gRPC microservices in Go",
 			"Designed the event-driven processing pipeline on RabbitMQ, decoupling producers from consumers",
-			"Ran the data pipeline on GCP/GKE with Kubernetes",
-			"Integrated Auth0 for identity and access across the platform",
+			"Ran the data pipeline on Google Kubernetes Engine (GKE)",
+			"Integrated Auth0 for platform-wide identity and access management",
 		],
 		stack: [
 			"Go",
@@ -198,7 +199,7 @@ export const roles: Role[] = [
 		summary:
 			"Intercity bus ticketing, end to end: backend, passenger web app, driver app and dispatcher panel.",
 		highlights: [
-			"Built real-time seat reservation over Socket.io that prevents double booking under concurrent load",
+			"Built real-time seat reservation over Socket.IO that prevented double booking under concurrent load",
 			"Shipped React Native apps for drivers and passengers",
 			"Built role-based access for passengers, drivers, dispatchers and administrators",
 		],
@@ -210,14 +211,14 @@ export const roles: Role[] = [
 			"MongoDB",
 			"Redis",
 			"React Native",
-			"Socket.io",
+			"Socket.IO",
 		],
 	},
 ];
 
 export const education = [
 	{
-		degree: "Master of Science",
+		degree: "Master of Science in Computer Science",
 		school: "Belarusian National Technical University",
 	},
 ];

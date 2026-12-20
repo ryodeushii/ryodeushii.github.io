@@ -56,7 +56,7 @@ const sections = [
 						</a>
 					) : (
 						<span class="btn btn-disabled" aria-disabled="true">
-							Repository not public yet
+							Private repository
 						</span>
 					)
 				}
@@ -139,12 +139,12 @@ const sections = [
 						</dl>
 					) : (
 						<div class="private">
-							<p class="private-title">Repository not public yet</p>
-							<p>The source is still private, so there are no stars, releases or repository link to show. It will be published on GitHub.</p>
+							<p class="private-title">Private repository</p>
+							<p>I'll publish the source on GitHub once it's ready.</p>
 						</div>
 					)
 				}
-				{stats && <p class="note mono">Read from the GitHub API when the site was built.</p>}
+				{stats && <p class="note mono">GitHub statistics as of the last site build.</p>}
 			</aside>
 		</div>
 

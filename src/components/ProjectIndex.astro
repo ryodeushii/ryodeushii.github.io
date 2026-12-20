@@ -28,7 +28,7 @@ const RowHeading = headingLevel === 1 ? "h2" : "h3";
 		<Heading id="work-title">{title}</Heading>
 		<p class="section-meta">
 			<span>{String(projects.length).padStart(2, "0")} entries</span>
-			<span class="js-only hide-touch">hover, focus or <kbd>j</kbd><kbd>k</kbd> to preview</span>
+			<span class="js-only hide-touch">hover, focus or press <kbd>j</kbd><kbd>k</kbd> to preview</span>
 		</p>
 	</header>
 
@@ -58,7 +58,7 @@ const RowHeading = headingLevel === 1 ? "h2" : "h3";
 									{s && <span>{plural(s.stars, "star", "stars")}</span>}
 									{s && <span>{plural(s.forks, "fork", "forks")}</span>}
 									{s?.latestRelease && <span>release {s.latestRelease.tag}</span>}
-									{!d.published && <span class="pending">repo not public yet</span>}
+									{!d.published && <span class="pending">private repository</span>}
 								</p>
 								<p class="row-links mono">
 									<a href={p.href}>
@@ -92,7 +92,7 @@ const RowHeading = headingLevel === 1 ? "h2" : "h3";
 									<div class="pv-head">
 										<span class="pv-num">{p.num}</span>
 										<b>{p.name}</b>
-										<span class="pv-right">{d.published ? `github.com/${d.repo}` : "private for now"}</span>
+										<span class="pv-right">{d.published ? `github.com/${d.repo}` : "private repository"}</span>
 									</div>
 									<div class="pv-fig">
 										<canvas data-fig={d.figure} />

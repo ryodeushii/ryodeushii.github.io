@@ -7,11 +7,11 @@ import { getProjectsWithStats } from "../../lib/projects";
 const projects = await getProjectsWithStats();
 ---
 
-<Base title="Projects" description="Keyboard firmware, oscilloscope and audio tooling, BIOS profile decoding and game data editors by Evgeny Kapusta (ryodeushii).">
+<Base title="Projects" description="Projects by Evgeny Kapusta (ryodeushii): custom keyboard firmware, a browser-based oscilloscope workstation, a Linux audio mixer, a BIOS profile reader and a game save editor.">
 	<ProjectIndex projects={projects} headingLevel={1} title="Projects">
 		<Fragment slot="tag"><span class="layer-id">L01–L02</span>Firmware · Hardware · Tools</Fragment>
 		<p class="more mono">
-			Stars, forks and releases are read from GitHub at build time.
+			GitHub statistics are updated whenever the site is built.
 			<a href={`${profile.links.github}?tab=repositories`}>All repositories<span aria-hidden="true"> ↗</span></a>
 		</p>
 	</ProjectIndex>

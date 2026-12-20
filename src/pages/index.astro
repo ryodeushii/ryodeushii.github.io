@@ -21,7 +21,7 @@ const firstYear = roles.at(-1)?.start.slice(-4);
 	<Hero />
 
 	<ProjectIndex projects={projects} headingLevel={2} title="Index of work">
-		<Fragment slot="tag"><span class="layer-id">L01–L02</span>Firmware · Hardware</Fragment>
+		<Fragment slot="tag"><span class="layer-id">L01–L02</span>Firmware · Hardware · Tools</Fragment>
 		<p class="work-more mono">
 			<a href="/projects/">All projects<span aria-hidden="true"> →</span></a>
 			<a href={`${profile.links.github}?tab=repositories`}>All repositories on GitHub<span aria-hidden="true"> ↗</span></a>
@@ -29,7 +29,7 @@ const firstYear = roles.at(-1)?.start.slice(-4);
 	</ProjectIndex>
 
 	<section class="section" id="now" data-path="~/now" aria-labelledby="now-title">
-		<p class="section-tag"><span class="layer-id">L02–L04</span>In progress</p>
+		<p class="section-tag"><span class="layer-id">L01–L02</span>In progress</p>
 		<header class="section-head">
 			<h2 id="now-title">Now</h2>
 			<p class="section-meta">
@@ -96,8 +96,8 @@ const firstYear = roles.at(-1)?.start.slice(-4);
 		</ol>
 		<div class="jobs-more">
 			<p>
-				Earlier, {firstYear}–{earlier[0]?.end.slice(-4)}: {earlier.map((r) => r.company).join(", ")}. MSc, Belarusian National Technical
-				University. English C1; Russian and Belarusian native.
+				Earlier roles ({firstYear}–{earlier[0]?.end.slice(-4)}): {earlier.map((r) => r.company).join(", ")}. MSc in Computer Science from Belarusian National
+				Technical University. English: C1. Russian and Belarusian: native.
 			</p>
 			<a class="btn btn-primary" href="/cv/">Read the full CV<span aria-hidden="true">→</span></a>
 		</div>

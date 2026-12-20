@@ -13,15 +13,15 @@ export const now: { updated: string; items: NowItem[] } = {
 	updated: "2026-12-20",
 	items: [
 		{
-			status: "Releasing",
+			status: "Preparing",
 			title: "NuPhy firmware 2.0.0",
-			note: "Getting the next major release ready. The Halo LED frames now go out from a driver thread so lighting can't stall the key scan, RF frames are length-checked, and the build is pinned to QMK 0.34.8.",
+			note: "On Halo boards, a dedicated driver thread now sends LED frames, so lighting can't stall the key scan. The firmware also checks RF frame lengths, and the build is pinned to QMK 0.34.8.",
 			href: "/projects/qmk-firmware/",
 		},
 		{
 			status: "Tuning",
 			title: "Holdoff calibration",
-			note: "Chasing zero drift on the 6204BD: measuring cold-start and reconnect offsets per channel and range, and matching the Windows driver's voltage scaling before any calibration gets written back to the scope.",
+			note: "Chasing zero drift on the 6204BD. I'm measuring offsets after cold starts and reconnects for each channel and voltage range, and checking them against the Windows driver's voltage scaling before I write any further corrections to the scope.",
 			href: "/projects/holdoff/",
 		},
 	],

@@ -10,7 +10,7 @@ export async function GET(context: APIContext) {
 	return rss({
 		title: `${profile.name}: notebook`,
 		description:
-			"Notes on AI tooling, agent harnesses, models, hardware and PC tuning.",
+			"Engineering notes on coding agents, AI models, firmware, hardware experiments and PC tuning.",
 		site: context.site ?? "https://ryodeushii.github.io",
 		trailingSlash: true,
 		items: posts.map((post) => ({

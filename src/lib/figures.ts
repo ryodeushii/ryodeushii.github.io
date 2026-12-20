@@ -4,9 +4,9 @@ export type FigureKind = CollectionEntry<"projects">["data"]["figure"];
 
 /** Text captions for the code-generated project figures; the canvases themselves are decorative. */
 export const figureCaptions: Record<FigureKind, string> = {
-	keymap: "generated · 75% layout from row unit widths; Fn keys illustrative",
-	scope: "generated · sine + 10-harmonic square, DFT of CH2",
-	meters: "generated · RMS / peak of synthetic signals, dBFS",
-	hex: "synthetic bytes · not a real BIOS profile",
-	flags: "generated · seeded flag field, one group selected",
+	keymap: "generated · 75% keyboard layout · Fn keys for illustration",
+	scope: "generated · sine and 10-harmonic square waves · DFT of CH2",
+	meters: "generated · RMS and peak levels of synthetic signals in dBFS",
+	hex: "synthetic data · not a real BIOS profile",
+	flags: "generated · unlock flags, one group selected",
 };

@@ -55,7 +55,7 @@ const blog = await hasPosts();
 		<meta name="theme-color" content="#0D0C0B" />
 		<link rel="canonical" href={canonical} />
 		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-		{blog && <link rel="alternate" type="application/rss+xml" title={`${profile.name}: blog`} href="/rss.xml" />}
+		{blog && <link rel="alternate" type="application/rss+xml" title={`${profile.name}: notebook`} href="/rss.xml" />}
 		<link rel="me" href={profile.links.github} />
 		<meta property="og:type" content={type} />
 		<meta property="og:site_name" content={site.title} />
@@ -94,7 +94,7 @@ const blog = await hasPosts();
 			<span>© {year} {profile.name}</span>
 			{blog && <a href="/rss.xml">RSS</a>}
 			<a href={`mailto:${profile.email}`}>{profile.email}</a>
-			<span class="foot-keys js-only hide-touch"><kbd data-mod>Ctrl</kbd><kbd>K</kbd> or <kbd>/</kbd> to jump</span>
+			<span class="foot-keys js-only hide-touch"><kbd data-mod>Ctrl</kbd><kbd>K</kbd> or <kbd>/</kbd> to search</span>
 		</footer>
 		<StatusBar />
 		<Palette />
