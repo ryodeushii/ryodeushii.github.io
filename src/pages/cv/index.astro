@@ -1,5 +1,4 @@
 ---
-import SectionRail from "../../components/SectionRail.astro";
 import { education, languages, profile, roles, skills } from "../../data/cv";
 import Base from "../../layouts/Base.astro";
 
@@ -23,17 +22,6 @@ const jobId = (company: string) =>
 		.toLowerCase()
 		.replace(/[^a-z0-9]+/g, "-")
 		.replace(/^-|-$/g, "")}`;
-const sections = [
-	{ id: "about", label: "About" },
-	{ id: "experience", label: "Experience" },
-	...roles.map((r) => ({
-		id: jobId(r.company),
-		label: r.company,
-		minor: true,
-	})),
-	{ id: "skills", label: "Skills" },
-	{ id: "education", label: "Education · Languages" },
-];
 ---
 
 <Base
@@ -41,7 +29,7 @@ const sections = [
 	description={`${profile.name}, ${profile.title.toLowerCase()} in ${profile.location.split(",")[0]} with 10+ years of backend experience in Node.js, TypeScript and Go.`}
 	type="profile"
 >
-	<article class="cv wrap" data-path="~/cv">
+	<article class="cv wrap">
 		<header class="cv-head">
 			<p class="eyebrow mono"><span>Curriculum vitae</span><span>{profile.location}</span></p>
 			<h1>{profile.name}</h1>
@@ -60,7 +48,6 @@ const sections = [
 				<a class="btn btn-primary" href={pdf} download>Download PDF<span class="mono pdf-meta">A4</span></a>
 				<button class="btn js-only" type="button" data-print>Print</button>
 			</div>
-			<SectionRail items={sections} label="CV sections" />
 		</header>
 
 		<section id="about" class="block about" aria-labelledby="about-h">

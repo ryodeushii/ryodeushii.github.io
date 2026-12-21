@@ -2,7 +2,6 @@
 title: Z790 AORUS profile reader
 tagline: A terminal viewer for the binary BIOS profiles of my Z790 AORUS MASTER X, built on field definitions I extracted from the motherboard's firmware image.
 repo: ryodeushii/z790-aorus-master-x-profile-reader
-figure: hex
 screenshots:
   - src: ../../assets/projects/z790-aorus-profile-reader/reader.webp
     alt: Terminal viewer comparing two synthetic F12 profiles, showing CPU power limits and voltage offsets.

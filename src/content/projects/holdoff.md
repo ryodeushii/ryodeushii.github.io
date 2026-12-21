@@ -3,7 +3,6 @@ title: Holdoff
 tagline: A browser-based oscilloscope workstation for the Hantek 6204BD. I built it after recovering my scope from a corrupted boot header, and I verify its measurements on the bench.
 repo: ryodeushii/holdoff
 demo: https://ryodeushii.github.io/holdoff/
-figure: scope
 screenshots:
   - src: ../../assets/projects/holdoff/measure.webp
     alt: Holdoff measuring a recorded 1 kHz compensation signal on channel 4, with the measurements panel listing period, duty cycle, jitter and overshoot.

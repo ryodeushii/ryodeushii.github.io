@@ -1,81 +1,37 @@
 ---
+import { Image } from "astro:assets";
+import scope from "../assets/projects/holdoff/measure.webp";
+import mixer from "../assets/projects/zen-go-tui/mixer-strips-9-16.png";
 import { profile } from "../data/cv";
-import { hasPosts } from "../lib/blog";
-
-// L02 silkscreen trace: one period of a square wave through an underdamped second-order
-// system (step response with ζ ≈ 0.22), the ringing a scope shows on a fast edge.
-const tracePath = (() => {
-	const a = 0.1;
-	const w = 0.45;
-	const pts: string[] = [];
-	for (let i = 0; i <= 200; i++) {
-		const rising = i < 100;
-		const t = rising ? i : i - 100;
-		const step =
-			1 - Math.exp(-a * t) * (Math.cos(w * t) + (a / w) * Math.sin(w * t));
-		pts.push(
-			`${(i * 1.6).toFixed(1)},${(45 + (rising ? -30 : 30) * step).toFixed(1)}`,
-		);
-	}
-	return `M${pts.join(" L")}`;
-})();
-
-// L02 captured edge: a quiet baseline with one triggered spike and its ringing. The spike sits at
-// x = 190, under the TP1 probe point where the signal link from L01 lands (see --sx below).
-const capturePath = (() => {
-	const pts: string[] = [];
-	for (let i = 0; i <= 400; i++) {
-		const x = i * 0.8;
-		const d = x - 190;
-		let y = 82 + 0.35 * Math.sin(i * 0.9) + 0.5 * Math.sin(i * 0.19);
-		if (d >= -3 && d < 0) y -= 62 * ((d + 3) / 3);
-		else if (d >= 0) y -= 62 * Math.exp(-d / 10) * Math.cos(d * 0.5);
-		pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
-	}
-	return `M${pts.join(" L")}`;
-})();
-
-// L04 points at the home Notebook once a post exists; until then at the Now list.
-const ai = (await hasPosts())
-	? { href: "#blog", to: "Blog" }
-	: { href: "#now", to: "Now" };
+import { custom, stock } from "../data/latency";
 
 const layers = [
 	{
-		n: 4,
-		id: "L04",
-		name: "AI tooling",
-		desc: `Agent harnesses, models → ${ai.to}`,
-		...ai,
+		name: "IoT backend",
+		desc: "MQTT-SN broker · EMQX routing",
+		href: "/cv/",
 	},
 	{
-		n: 3,
-		id: "L03",
-		name: "Backend",
-		desc: "Go, gRPC, MQTT, Kubernetes → CV",
-		href: "#cv",
-		to: "CV",
+		name: "USB audio",
+		desc: "Zen Go mixer for Linux",
+		href: "/projects/zen-go-tui/",
+		shot: mixer,
 	},
 	{
-		n: 2,
-		id: "L02",
-		name: "Hardware",
-		desc: "Scopes, audio, BIOS → Projects",
-		href: "#projects",
-		to: "Projects",
+		name: "Test equipment",
+		desc: "Holdoff · Hantek 6204BD",
+		href: "/projects/holdoff/",
+		shot: scope,
 	},
 	{
-		n: 1,
-		id: "L01",
 		name: "Firmware",
-		desc: "QMK for NuPhy boards → Projects",
-		href: "#projects",
-		to: "Projects",
+		desc: `Gem80 USB mean · ${stock[1].toFixed(2)} → ${custom[1].toFixed(2)} ms`,
+		href: "/projects/qmk-firmware/",
 	},
 ];
 ---
 
-<section class="hero" id="top" data-path="~/" aria-labelledby="hero-title">
+<section class="hero" id="top" aria-labelledby="hero-title">
 	<div class="hero-inner">
 		<div class="hero-copy">
 			<p class="who">{profile.name}</p>
@@ -89,153 +45,91 @@ const layers = [
 				<a class="btn btn-primary" href="#projects">See the projects</a>
 				<a class="btn" href="/cv/">Read the CV</a>
 			</div>
-			<p class="scroll-hint mono" aria-hidden="true"><span class="hint-line"></span>Scroll to separate the layers</p>
 		</div>
 
 		<div class="stack-stage">
-			<div class="tilt" data-tilt>
+			<div class="tilt" aria-hidden="true">
 				<div class="rig" data-rig>
-					<div class="layer" style="--i:0" data-layer="1">
-						<div class="drift">
-							<div class="plane plane-fw" aria-hidden="true">
-								<span class="silk">L01 · FIRMWARE</span>
-								<div class="keygrid"><i class="scan"></i><i class="key"></i></div>
-								<span class="silk silk-br">QMK · nuphy-keyboards</span>
+					{layers.map((layer, i) => (
+						<div class="layer" style={`--i:${layers.length - 1 - i}`}>
+							<div class="plane">
+								{layer.shot ? (
+									<Image src={layer.shot} width={600} alt="" loading="eager" />
+								) : i === 0 ? (
+									<svg class="routing" aria-hidden="true" viewBox="0 0 400 260">
+										<g stroke="currentColor" stroke-width="2" fill="none">
+											<path d="M44 60H88Q100 60 100 72V96Q100 108 112 108H144 M44 152H144 M256 130H356" />
+											<path d="M256 108H288Q300 108 300 96V72Q300 60 312 60H356 M256 152H288Q300 152 300 164V188Q300 200 312 200H356" />
+											{[60,152].map(y => <rect x="24" y={y-10} width="20" height="20" rx="3" />)}
+											{[60,130,200].map(y => <circle cx="366" cy={y} r="10" />)}
+										</g>
+										<rect x="144" y="86" width="112" height="88" rx="6" fill="var(--surface)" stroke="var(--accent)" stroke-width="2" />
+										<g text-anchor="middle" fill="var(--text)">
+											<text x="200" y="126">MQTT</text>
+											<text x="200" y="150">broker</text>
+										</g>
+										<g fill="var(--accent)">
+											<circle cx="76" cy="152" r="5" />
+											<circle cx="300" cy="84" r="5" />
+											<circle cx="332" cy="200" r="5" />
+										</g>
+									</svg>
+								) : (
+									<div class="keygrid"><i class="key"></i></div>
+								)}
 							</div>
-							<i class="link" aria-hidden="true"><b class="link-hot"></b><b class="pulse"></b></i>
+							<i class="anchor"></i>
 						</div>
-						<i class="anchor" aria-hidden="true"></i>
-					</div>
-					<div class="layer" style="--i:1" data-layer="2">
-						<div class="drift">
-							<div class="plane plane-hw" aria-hidden="true">
-								<span class="silk">L02 · HARDWARE</span>
-								<svg class="trace trace-idle" viewBox="0 -10 320 110" preserveAspectRatio="none"><path d={tracePath}></path></svg>
-								<svg class="trace trace-cap" viewBox="0 -10 320 110" preserveAspectRatio="none"><path d={capturePath}></path></svg>
-								<span class="tp"><i class="tp-ring"></i><span class="tp-label">TP1</span></span>
-								<span class="silk silk-br">CH1 · 6204BD</span>
-							</div>
-							<i class="link" aria-hidden="true"><b class="link-hot"></b><b class="pulse"></b></i>
-						</div>
-						<i class="anchor" aria-hidden="true"></i>
-					</div>
-					<div class="layer" style="--i:2" data-layer="3">
-						<div class="drift">
-							<div class="plane plane-be" aria-hidden="true">
-								<span class="silk">L03 · BACKEND</span>
-								<div class="lanes">
-									<span style="--f:1">devices/+/telemetry</span>
-									<span style="--f:2.5">devices/+/state</span>
-									<span style="--f:4">devices/+/cmd</span>
-									<span class="lane-hot" style="--f:5.5">devices/+/events<b class="lane-n">seq 48211</b></span>
-								</div>
-								<span class="packet-run"><i class="packet"></i></span>
-								<span class="silk silk-br">MQTT · EMQX · k8s</span>
-							</div>
-							<i class="link link-end" aria-hidden="true"><b class="link-hot"></b><b class="pulse"></b></i>
-						</div>
-						<i class="anchor" aria-hidden="true"></i>
-					</div>
-					<div class="layer" style="--i:3" data-layer="4">
-						<div class="drift">
-							<div class="plane plane-ai" aria-hidden="true">
-								<span class="silk">L04 · AI TOOLING</span>
-								<div class="prompt">
-									<span>&gt; harness.tune(model, tools)</span><span>&gt; agent.run --plan --verify</span><span>&gt; eval diff --against main</span>
-								</div>
-								<span class="typed"><span class="typed-text">&gt; agent.watch devices/+/events</span><i class="cursor"></i></span>
-								<span class="silk silk-br">agents · harnesses</span>
-							</div>
-						</div>
-						<i class="anchor" aria-hidden="true"></i>
-					</div>
-					<div class="ground" aria-hidden="true"></div>
+					))}
+					<div class="ground"></div>
 				</div>
 			</div>
-			<button class="signal-toggle mono" type="button" data-signal-toggle hidden>
-				<span class="st-icon" aria-hidden="true"></span><span class="st-label">Pause signal</span>
-			</button>
-			<!-- Leader-line callouts: a flat 2D overlay positioned from each layer's projected corner. -->
-			<nav class="callouts" aria-label="Layers">
-				{
-					layers.map((l) => (
-						<a class="callout" href={l.href} data-for={l.n}>
-							<span class="leader" aria-hidden="true" />
-							<span class="callout-text">
-								<span class="callout-id">{l.id}</span>
-								<span class="callout-name">{l.name}</span>
-								<span class="callout-desc">{l.desc}</span>
-							</span>
-						</a>
-					))
-				}
+			<nav class="callouts" aria-label="Explore my work">
+				{layers.map((layer, i) => (
+					<a class="callout" href={layer.href} style={`--row:${i}`}>
+						<span class="leader" aria-hidden="true" />
+						<span class="callout-text">
+							<span class="callout-name">{layer.name}</span>
+							<span class="callout-desc">{layer.desc}</span>
+						</span>
+					</a>
+				))}
 			</nav>
 		</div>
-
-		<nav class="layer-index" aria-label="Layers">
-			{
-				layers.map((l) => (
-					<a href={l.href}>
-						<span class="callout-id">{l.id}</span>
-						{l.name}
-						<span class="li-to">{l.to}</span>
-					</a>
-				))
-			}
-		</nav>
 	</div>
 </section>
 
 <script>
-	import { startSignal } from "../scripts/hero-signal";
 	import { gsap, ScrollTrigger } from "../scripts/motion";
 
 	const rig = document.querySelector<HTMLElement>("[data-rig]");
 	const stage = rig?.closest<HTMLElement>(".stack-stage");
 	if (rig && stage) {
-		const layers = Array.from(rig.querySelectorAll<HTMLElement>(".layer"));
-		const anchors = layers.map((l) => l.querySelector(".anchor") as HTMLElement);
-		const callouts = layers.map((l) => stage.querySelector(`.callout[data-for="${l.dataset.layer}"]`) as HTMLElement);
-		const toggle = stage.querySelector<HTMLElement>("[data-signal-toggle]");
+		const layers = stage.querySelectorAll<HTMLElement>(".layer");
+		const anchors = Array.from(rig.querySelectorAll<HTMLElement>(".anchor"));
+		const callouts = stage.querySelectorAll<HTMLElement>(".callout");
+		for (const [i, link] of callouts.entries()) {
+			const highlight = () => layers[i].classList.toggle("is-active", link.matches(":hover, :focus-visible"));
+			for (const event of ["pointerenter", "pointerleave", "focus", "blur"]) link.addEventListener(event, highlight);
+		}
 
-		// Callouts exist only at >= 900px (see the max-width: 899px block); below that the toggle sits under
-		// the stack. A cached media query keeps the per-frame tracker from forcing layout on phones.
+		// Project each plane's right corner into the flat label column only when the rig moves.
 		const wide = matchMedia("(min-width: 900px)");
 		const placeCallouts = () => {
 			if (!wide.matches) return;
 			const s = stage.getBoundingClientRect();
-			const pts = anchors.map((a) => {
-				const r = a.getBoundingClientRect();
-				return { x: r.left - s.left, y: r.top - s.top };
-			});
-			const col = Math.max(...pts.map((p) => p.x)) + 28;
-			pts.forEach((p, i) => {
+			const corners = anchors.map(a => a.getBoundingClientRect());
+			const column = Math.max(...corners.map(p => p.x)) + 28;
+			corners.forEach((p, i) => {
 				const st = callouts[i].style;
-				st.setProperty("--x", `${p.x.toFixed(1)}px`);
-				st.setProperty("--y", `${p.y.toFixed(1)}px`);
-				st.setProperty("--len", `${(col - p.x).toFixed(1)}px`);
+				st.setProperty("--x", `${p.x - s.left}px`);
+				st.setProperty("--y", `${p.y - s.top}px`);
+				st.setProperty("--len", `${column - p.x}px`);
 			});
-			// The pause control sits in the label column, under the L01 callout.
-			toggle?.style.setProperty("--x", `${(col + 12).toFixed(1)}px`);
-			toggle?.style.setProperty("--y", `${(pts[0].y + callouts[0].offsetHeight + 18).toFixed(1)}px`);
 		};
 		placeCallouts();
 		addEventListener("resize", placeCallouts);
 		document.fonts.ready.then(placeCallouts);
-
-		// Follow the rig every frame, but only while the hero is on screen.
-		let tracking = false;
-		new IntersectionObserver(([e]) => {
-			if (e.isIntersecting && !tracking) gsap.ticker.add(placeCallouts);
-			else if (!e.isIntersecting && tracking) gsap.ticker.remove(placeCallouts);
-			tracking = e.isIntersecting;
-		}).observe(stage);
-
-		const setActive = (n: number) =>
-			layers.forEach((l, i) => {
-				l.classList.toggle("is-active", i + 1 === n);
-				callouts[i].classList.toggle("is-active", i + 1 === n);
-			});
 
 		const h1 = document.querySelector<HTMLElement>("[data-split]");
 		const splitWords = (el: HTMLElement) => {
@@ -265,7 +159,6 @@ const layers = [
 			},
 			(ctx) => {
 				const desktop = ctx.conditions?.desktop;
-				const stopSignal = startSignal({ stage, setActive, tilt: !!ctx.conditions?.tilt });
 				// Intro: CSS hides these until the timeline runs (no visible-hidden-visible flash). The lede is
 				// never hidden: it is the LCP text, so it only slides into place.
 				const intro = gsap.timeline({ defaults: { ease: "power3.out" } });
@@ -274,13 +167,12 @@ const layers = [
 					intro.fromTo(splitWords(h1), { yPercent: 40, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.9, stagger: 0.045 });
 				}
 				intro
-					.fromTo(".hero .who, .hero .meta-line, .hero .cta-row, .hero .scroll-hint", { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, stagger: 0.08 }, 0.25)
+					.fromTo(".hero .who, .hero .meta-line, .hero .cta-row", { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, stagger: 0.08 }, 0.25)
 					.from(".hero .lede", { y: 16, duration: 0.7 }, 0.33)
-					.from(rig, { "--open": 0.06, duration: 1.4, ease: "power4.out" }, 0.1)
+					.from(rig, { "--open": 0.06, duration: 1.4, ease: "power4.out", onUpdate: placeCallouts }, 0.1)
 					.from(".callouts", { opacity: 0, duration: 0.6, ease: "none" }, 0.9);
 
 				if (desktop) {
-					// Pinned scrub: the layers separate further and rotate. Highlighting belongs to the signal loop.
 					const cs = getComputedStyle(rig);
 					const from = Object.fromEntries(["--gap", "--rz", "--rx"].map((k) => [k, cs.getPropertyValue(k).trim()]));
 					gsap
@@ -288,14 +180,31 @@ const layers = [
 							scrollTrigger: {
 								trigger: ".hero",
 								start: "top top",
-								end: "+=80%",
+								end: "+=40%",
 								pin: true,
 								scrub: 0.6,
 							},
 						})
-						.fromTo(rig, from, { "--gap": "104px", "--rz": "-24deg", "--rx": "62deg", ease: "none", duration: 1 });
+						.fromTo(rig, from, { "--gap": "100px", "--rz": "-24deg", "--rx": "62deg", ease: "none", duration: 1, onUpdate: placeCallouts });
 				}
-				return stopSignal;
+				const tilt = rig.parentElement;
+				if (!ctx.conditions?.tilt || !tilt) return;
+				const ease = { duration: 0.9, ease: "power3.out", onUpdate: placeCallouts };
+				const rx = gsap.quickTo(tilt, "rotationX", ease);
+				const ry = gsap.quickTo(tilt, "rotationY", ease);
+				const onMove = (e: PointerEvent) => {
+					if (e.pointerType !== "mouse") return;
+					ry((e.clientX / innerWidth * 2 - 1) * 4);
+					rx((e.clientY / innerHeight * 2 - 1) * -3);
+				};
+				const reset = () => { rx(0); ry(0); };
+				stage.addEventListener("pointermove", onMove);
+				stage.addEventListener("pointerleave", reset);
+				return () => {
+					stage.removeEventListener("pointermove", onMove);
+					stage.removeEventListener("pointerleave", reset);
+					requestAnimationFrame(placeCallouts);
+				};
 			},
 		);
 		document.fonts.ready.then(() => ScrollTrigger.refresh());
@@ -307,7 +216,7 @@ const layers = [
 		margin-top: calc(var(--head) * -1);
 		min-height: 100vh;
 		min-height: 100svh;
-		padding: var(--head) var(--pad) var(--bar);
+		padding: var(--head) var(--pad) 0;
 		display: flex;
 		background: var(--bg);
 	}
@@ -359,7 +268,7 @@ const layers = [
 	/* Pre-hide the intro elements before first paint when the intro will run. The keyframe is a failsafe:
 	   if the script never runs, everything appears after 2.5 s. */
 	@media (prefers-reduced-motion: no-preference) {
-		:global(html.js) .hero :is(.display, .who, .meta-line, .cta-row, .scroll-hint) {
+		:global(html.js) .hero :is(.display, .who, .meta-line, .cta-row) {
 			opacity: 0;
 			animation: hero-failsafe 0s 2.5s forwards;
 		}
@@ -381,21 +290,6 @@ const layers = [
 		gap: 12px;
 		margin-top: 32px;
 	}
-	.scroll-hint {
-		display: flex;
-		align-items: center;
-		gap: 12px;
-		margin: 56px 0 0;
-		font-size: 11px;
-		color: var(--faint);
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
-	}
-	.hint-line {
-		width: 40px;
-		height: 1px;
-		background: var(--faint);
-	}
 
 	/* The 3D stack */
 	.stack-stage {
@@ -404,6 +298,7 @@ const layers = [
 		perspective: 1900px;
 		perspective-origin: 40% 30%;
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		place-items: center;
 	}
 	/* Pointer tilt lives here so it never shares a transform with the scroll-driven rig. */
@@ -428,55 +323,37 @@ const layers = [
 		transform: translateY(40px) rotateX(var(--rx)) rotateZ(var(--rz));
 	}
 	.layer {
-		/* Signal column in plane coordinates: key column 9 / row 5 of the L01 matrix (--sx, --sy),
-		   and the left end of the L03 lane under the L04 prompt caret (--lx). Percentages resolve on
-		   the element that uses them. */
-		--sx: calc(16px + (100% - 32px) * 0.59375);
-		--sy: calc(34px + (100% - 64px) * 0.916667);
-		--lx: 22px;
 		position: absolute;
 		inset: 0;
 		transform-style: preserve-3d;
 		transform: translateZ(calc(var(--i) * var(--gap) * var(--open)));
 	}
-	/* Idle drift wrapper: the loop animates this, the scrub animates .layer/.rig.
-	   .anchor stays outside it so the callouts follow scrub and tilt but not the drift. */
-	.drift {
-		position: absolute;
-		inset: 0;
-		transform-style: preserve-3d;
-	}
 	.plane {
 		position: absolute;
 		inset: 0;
 		overflow: hidden;
-		border: 1px solid rgba(238, 232, 222, 0.32);
+		border: 1px solid rgba(238, 232, 222, 0.38);
 		border-radius: 6px;
-		background: rgba(36, 34, 31, 0.5);
-		-webkit-backdrop-filter: blur(5px);
-		backdrop-filter: blur(5px);
-		transition:
-			border-color 0.35s,
-			background-color 0.35s;
+		background: var(--surface);
+		transition: border-color 0.25s, opacity 0.25s;
 	}
-	.plane-fw {
-		background: rgba(22, 21, 20, 0.92);
+	.plane img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		opacity: 0.72;
 	}
-	.silk {
-		position: absolute;
-		top: 10px;
-		left: 12px;
-		font: 500 9.5px var(--mono);
-		letter-spacing: 0.1em;
-		color: var(--muted);
+	.layer.is-active .plane {
+		border-color: var(--accent);
 	}
-	.silk-br {
-		top: auto;
-		left: auto;
-		right: 12px;
-		bottom: 9px;
-		letter-spacing: 0.04em;
-		font-weight: 400;
+	.rig:has(.is-active) .layer:not(.is-active) .plane {
+		opacity: 0.32;
+	}
+	.routing {
+		width: 100%;
+		height: 100%;
+		color: var(--accent);
+		font: 500 18px var(--mono);
 	}
 	.keygrid {
 		position: absolute;
@@ -488,15 +365,6 @@ const layers = [
 		border-right: 1px solid rgba(238, 232, 222, 0.17);
 		border-bottom: 1px solid rgba(238, 232, 222, 0.17);
 	}
-	.scan {
-		position: absolute;
-		left: 0;
-		right: 0;
-		top: 0;
-		height: calc(100% / 6);
-		background: linear-gradient(to right, transparent, rgba(108, 207, 224, 0.22) 40%, rgba(108, 207, 224, 0.22) 60%, transparent);
-		opacity: 0;
-	}
 	.key {
 		position: absolute;
 		left: calc(100% / 16 * 9 + 2px);
@@ -506,220 +374,6 @@ const layers = [
 		border-radius: 2px;
 		background: var(--accent);
 		box-shadow: 0 0 14px 2px rgba(108, 207, 224, 0.55);
-	}
-	/* Vertical signal link: stands on its layer at (--sx, --sy) and reaches the next layer up. */
-	.link {
-		position: absolute;
-		left: var(--sx);
-		top: var(--sy);
-		width: 2px;
-		margin-left: -1px;
-		height: calc(var(--gap) * var(--open));
-		overflow: hidden;
-		transform-origin: 50% 0;
-		transform: rotateX(90deg);
-		background: rgba(108, 207, 224, 0.2);
-	}
-	.link-end {
-		left: var(--lx);
-	}
-	.link-hot,
-	.pulse {
-		position: absolute;
-		left: 0;
-		right: 0;
-		top: 0;
-	}
-	.link-hot {
-		bottom: 0;
-		background: var(--accent);
-		opacity: 0.6;
-	}
-	.pulse {
-		height: 28%;
-		background: linear-gradient(to bottom, transparent, #e6fbff);
-		transform: translateY(-100%);
-	}
-	.trace {
-		position: absolute;
-		left: 14px;
-		top: 46px;
-		height: calc(100% - 84px);
-		width: calc(100% - 28px);
-		overflow: visible;
-	}
-	.trace path {
-		fill: none;
-		stroke: var(--muted);
-		stroke-width: 1.6;
-		vector-effect: non-scaling-stroke;
-		transition: stroke 0.35s;
-	}
-	.trace-idle {
-		opacity: 0.22;
-	}
-	.trace-cap path {
-		stroke: var(--accent);
-	}
-	.tp {
-		position: absolute;
-		left: var(--sx);
-		top: var(--sy);
-	}
-	.tp::before {
-		content: "";
-		position: absolute;
-		left: -3px;
-		top: -3px;
-		width: 6px;
-		height: 6px;
-		border-radius: 50%;
-		border: 1px solid var(--faint);
-	}
-	.tp-ring {
-		position: absolute;
-		left: -9px;
-		top: -9px;
-		width: 18px;
-		height: 18px;
-		border-radius: 50%;
-		border: 1px solid var(--accent);
-	}
-	.tp-label {
-		position: absolute;
-		left: 9px;
-		top: -6px;
-		font: 8.5px var(--mono);
-		color: var(--faint);
-		letter-spacing: 0.06em;
-	}
-	/* Lanes share the key grid's vertical rhythm so the hot lane's wire sits at --sy. */
-	.lanes {
-		position: absolute;
-		inset: 34px 14px 30px;
-	}
-	.lanes > span {
-		position: absolute;
-		left: 0;
-		right: 0;
-		bottom: calc(100% * (1 - var(--f) / 6));
-		font: 9.5px var(--mono);
-		color: var(--faint);
-		border-bottom: 1px dashed rgba(238, 232, 222, 0.22);
-		padding-bottom: 6px;
-	}
-	.lane-hot {
-		display: flex;
-		justify-content: space-between;
-	}
-	.lane-n {
-		font-weight: 400;
-		font-variant-numeric: tabular-nums;
-	}
-	/* The packet's head sits on the run's left edge; the run slides from --sx back to --lx. */
-	.packet-run {
-		position: absolute;
-		left: var(--lx);
-		top: var(--sy);
-		width: calc(var(--sx) - var(--lx));
-		height: 0;
-		transform: translateX(40%);
-	}
-	.packet {
-		position: absolute;
-		left: -4px;
-		top: -2px;
-		width: 40px;
-		height: 4px;
-		border-radius: 2px;
-		background: linear-gradient(to right, #e6fbff 0 4px, var(--accent) 4px 10px, rgba(108, 207, 224, 0.35) 10px, transparent);
-	}
-	.prompt {
-		position: absolute;
-		inset: 44px 16px 34px;
-		display: flex;
-		flex-direction: column;
-		gap: 14px;
-	}
-	.prompt > span,
-	.typed {
-		font: 10.5px var(--mono);
-		color: var(--muted);
-	}
-	.typed {
-		position: absolute;
-		left: 16px;
-		bottom: calc(100% - var(--sy) + 3px);
-		white-space: pre;
-	}
-	.cursor {
-		display: inline-block;
-		width: 1ch;
-		height: 1.2em;
-		margin-left: 1px;
-		vertical-align: -0.25em;
-		background: var(--accent);
-	}
-
-	/* Live loop: start from the idle stack; the signal timeline reveals each piece. */
-	.is-live .key,
-	.is-live .link-hot,
-	.is-live .trace-cap,
-	.is-live .tp-ring,
-	.is-live .packet,
-	.is-live .cursor {
-		opacity: 0;
-	}
-	.is-live .trace-idle {
-		opacity: 1;
-	}
-	.is-live .packet-run {
-		transform: none;
-	}
-	.is-live .cursor {
-		transform: translateX(calc((var(--typed, 0) - var(--n, 0)) * 1ch));
-	}
-
-	/* Desktop: placed by JS in the callout column under L01; the fallback matches 1440px. */
-	.signal-toggle {
-		position: absolute;
-		left: var(--x, calc(50% + 99px));
-		top: var(--y, calc(50% + 76px));
-		z-index: 3;
-		display: inline-flex;
-		align-items: center;
-		gap: 9px;
-		padding: 7px 11px;
-		white-space: nowrap;
-		font-size: 10.5px;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		color: var(--faint);
-		background: var(--bg);
-		border: 1px solid var(--border);
-		border-radius: 4px;
-		cursor: pointer;
-		transition:
-			color 0.2s,
-			border-color 0.2s;
-	}
-	.signal-toggle[hidden] {
-		display: none;
-	}
-	.signal-toggle:hover,
-	.signal-toggle:focus-visible {
-		color: var(--text);
-		border-color: var(--faint);
-	}
-	.st-icon {
-		width: 7px;
-		height: 8px;
-		border-inline: 2px solid currentColor;
-	}
-	.signal-toggle[data-state="paused"] .st-icon {
-		border: 0;
-		background: currentColor;
-		clip-path: polygon(0 0, 100% 50%, 0 100%);
 	}
 	.anchor {
 		position: absolute;
@@ -752,26 +406,9 @@ const layers = [
 		text-decoration: none;
 		pointer-events: auto;
 		white-space: nowrap;
-	}
-	.callout[data-for="4"] {
-		--x: calc(50% + 97px);
-		--y: calc(50% - 160px);
+		--x: calc(50% + 96px);
+		--y: calc(50% - 160px + var(--row) * 64px);
 		--len: 28px;
-	}
-	.callout[data-for="3"] {
-		--x: calc(50% + 94px);
-		--y: calc(50% - 95px);
-		--len: 31px;
-	}
-	.callout[data-for="2"] {
-		--x: calc(50% + 90px);
-		--y: calc(50% - 32px);
-		--len: 35px;
-	}
-	.callout[data-for="1"] {
-		--x: calc(50% + 87px);
-		--y: calc(50% + 28px);
-		--len: 38px;
 	}
 	.leader {
 		position: relative;
@@ -789,116 +426,59 @@ const layers = [
 		width: 7px;
 		height: 7px;
 		border-radius: 50%;
-		border: 1px solid var(--faint);
-		background: var(--bg);
-		transition:
-			border-color 0.3s,
-			background-color 0.3s;
+		background: var(--accent);
 	}
 	.callout-text {
 		display: grid;
-		grid-template-columns: auto 1fr;
-		column-gap: 10px;
+		gap: 4px;
 		margin: -11px 0 0 12px;
-	}
-	.callout-id {
-		font: 500 10.5px var(--mono);
-		color: var(--faint);
-		letter-spacing: 0.06em;
-		padding-top: 4px;
 	}
 	.callout-name {
 		font: 500 16px var(--sans);
 		color: var(--text);
 	}
 	.callout-desc {
-		grid-column: 2;
-		font: 11px/1.45 var(--mono);
+		font: 12px/1.45 var(--mono);
 		color: var(--muted);
 	}
-	.callout:hover .callout-name {
-		text-decoration: underline;
-		text-underline-offset: 3px;
+	.callout-name::after {
+		content: " →";
+		color: var(--accent);
 	}
-	/* Lit: the layer the signal is on. Without the live loop (no JS, reduced motion) every layer is
-	   lit, a static frame of the whole path. */
-	.callout:hover .leader,
-	:is(.callout.is-active, .stack-stage:not(.is-live) .callout) .leader {
+	.callout:is(:hover, :focus-visible) .callout-name {
+		color: var(--accent);
+	}
+	.callout:is(:hover, :focus-visible) .leader {
 		background: var(--accent);
 	}
-	.callout:hover .leader::before,
-	:is(.callout.is-active, .stack-stage:not(.is-live) .callout) .leader::before {
-		border-color: var(--accent);
-		background: var(--accent);
-	}
-	:is(.layer.is-active, .stack-stage:not(.is-live) .layer) .plane {
-		border-color: rgba(108, 207, 224, 0.7);
-		background-color: rgba(28, 27, 25, 0.62);
-	}
-	:is(.layer.is-active, .stack-stage:not(.is-live) .layer) :is(.silk:not(.silk-br), .tp-label),
-	:is(.callout.is-active, .stack-stage:not(.is-live) .callout) :is(.callout-id, .callout-name) {
-		color: var(--accent);
-	}
-	:is(.layer.is-active, .stack-stage:not(.is-live) .layer) .trace path {
-		stroke: var(--accent);
-	}
-	:is(.layer.is-active, .stack-stage:not(.is-live) .layer) .tp::before {
-		border-color: var(--accent);
-	}
-	:is(.layer.is-active, .stack-stage:not(.is-live) .layer) .keygrid {
-		background-image:
-			linear-gradient(to right, rgba(108, 207, 224, 0.4) 1px, transparent 1px),
-			linear-gradient(to bottom, rgba(108, 207, 224, 0.4) 1px, transparent 1px);
-		border-color: rgba(108, 207, 224, 0.4);
-	}
-	:is(.layer.is-active, .stack-stage:not(.is-live) .layer) .lanes > span {
-		color: var(--accent);
-		border-color: rgba(108, 207, 224, 0.45);
-	}
-	:is(.layer.is-active, .stack-stage:not(.is-live) .layer) :is(.prompt > span, .typed) {
-		color: var(--accent);
-	}
 
-	.layer-index {
-		display: none;
-	}
-
-	/* Short laptop screens: keep the scroll hint clear of the status bar. */
 	@media (min-width: 900px) and (max-height: 820px) {
 		.hero-copy {
 			padding-block: 24px;
 		}
-		.scroll-hint {
-			margin-top: 32px;
-		}
 	}
 	/* Below 1440px the callouts drop the description line and the rig steps down, so the label
 	   column always ends inside the page padding. */
-	@media (max-width: 1439px) {
+	@media (min-width: 900px) and (max-width: 1439px) {
 		.callout-desc {
 			display: none;
 		}
-	}
-	@media (max-width: 1180px) {
 		.rig {
-			width: 320px;
-			height: 210px;
-			margin-right: 160px;
-			--gap: 62px;
+			width: min(400px, calc(40vw - 130px));
+			height: auto;
+			aspect-ratio: 400 / 262;
+			margin-right: 180px;
+			--gap: clamp(46px, 5vw, 74px);
 		}
-	}
-	@media (max-width: 1100px) {
-		.rig {
-			width: 280px;
-			height: 184px;
-			margin-right: 200px;
-			--gap: 54px;
+		.callout {
+			--x: 66%;
+			--y: calc(50% - 15vw + var(--row) * 5vw);
+			--len: 16px;
 		}
 	}
 	@media (max-width: 899px) {
 		.hero {
 			min-height: 0;
-			padding-top: calc(var(--head) + 0px);
 		}
 		.hero-inner {
 			grid-template-columns: 1fr;
@@ -907,13 +487,12 @@ const layers = [
 		.hero-copy {
 			padding-block: 32px 8px;
 		}
-		.scroll-hint {
-			display: none;
-		}
 		.stack-stage {
-			height: 320px;
+			height: auto;
+			margin-top: 24px;
+			grid-template-rows: 300px auto;
 			perspective: 1200px;
-			perspective-origin: 50% 20%;
+			perspective-origin: 50% 60px;
 		}
 		.rig {
 			width: 230px;
@@ -923,54 +502,34 @@ const layers = [
 			transform: translateY(20px) rotateX(var(--rx)) rotateZ(var(--rz));
 		}
 		.callouts {
-			display: none;
-		}
-		.silk {
-			font-size: 8px;
-		}
-		.silk-br,
-		.tp-label,
-		.lanes > span:nth-child(2),
-		.lanes > span:nth-child(3),
-		.prompt > span:nth-child(3) {
-			display: none;
-		}
-		.prompt > span,
-		.typed {
-			font-size: 8.5px;
-		}
-		.lanes > span {
-			font-size: 8px;
-			padding-bottom: 4px;
-		}
-		.signal-toggle {
-			left: 50%;
-			top: auto;
-			bottom: 4px;
-			transform: translateX(-50%);
-		}
-		.layer-index {
-			display: block;
+			position: static;
+			width: 100%;
 			border-bottom: 1px solid var(--border);
 		}
-		.layer-index a {
-			display: grid;
-			grid-template-columns: 44px 1fr auto;
-			align-items: baseline;
+		.callout {
+			position: static;
+			width: 100%;
 			padding: 14px 0;
 			border-top: 1px solid var(--border);
-			text-decoration: none;
-			font: 500 16px var(--sans);
+			white-space: normal;
 		}
-		.layer-index .callout-id {
-			padding: 0;
+		.leader { display: none; }
+		.callout-text {
+			width: 100%;
+			margin: 0;
 		}
-		.li-to {
-			font: 12px var(--mono);
-			color: var(--muted);
+		.callout-name::after { float: right; }
+	}
+	@media (min-width: 680px) and (max-width: 899px) {
+		.display {
+			max-width: 21ch;
+			font-size: 7vw;
 		}
-		.li-to::before {
-			content: "→ ";
+		.lede { max-width: 60ch; }
+		.stack-stage {
+			grid-template-columns: 1fr 1fr;
+			grid-template-rows: 320px;
+			perspective-origin: 25% 60px;
 		}
 	}
 	@media (max-width: 640px) {

@@ -21,15 +21,13 @@ const firstYear = roles.at(-1)?.start.slice(-4);
 	<Hero />
 
 	<ProjectIndex projects={projects} headingLevel={2} title="Index of work">
-		<Fragment slot="tag"><span class="layer-id">L01–L02</span>Firmware · Hardware · Tools</Fragment>
 		<p class="work-more mono">
 			<a href="/projects/">All projects<span aria-hidden="true"> →</span></a>
 			<a href={`${profile.links.github}?tab=repositories`}>All repositories on GitHub<span aria-hidden="true"> ↗</span></a>
 		</p>
 	</ProjectIndex>
 
-	<section class="section" id="now" data-path="~/now" aria-labelledby="now-title">
-		<p class="section-tag"><span class="layer-id">L01–L02</span>In progress</p>
+	<section class="section" id="now" aria-labelledby="now-title">
 		<header class="section-head">
 			<h2 id="now-title">Now</h2>
 			<p class="section-meta">
@@ -57,10 +55,7 @@ const firstYear = roles.at(-1)?.start.slice(-4);
 
 	{
 		posts.length > 0 && (
-			<section class="section" id="blog" data-path="~/blog" aria-labelledby="blog-title">
-				<p class="section-tag">
-					<span class="layer-id">L04</span>AI tooling · Notes
-				</p>
+			<section class="section" id="blog" aria-labelledby="blog-title">
 				<header class="section-head">
 					<h2 id="blog-title">Notebook</h2>
 					<p class="section-meta">
@@ -74,10 +69,9 @@ const firstYear = roles.at(-1)?.start.slice(-4);
 		)
 	}
 
-	<section class="section" id="cv" data-path="~/cv" aria-labelledby="cv-title">
-		<p class="section-tag"><span class="layer-id">L03</span>Backend · Record</p>
+	<section class="section" id="cv" aria-labelledby="cv-title">
 		<header class="section-head">
-			<h2 id="cv-title">Record</h2>
+			<h2 id="cv-title">Experience</h2>
 			<p class="section-meta"><a href="/cv/">Full CV →</a></p>
 		</header>
 		<ol class="jobs">
@@ -103,9 +97,8 @@ const firstYear = roles.at(-1)?.start.slice(-4);
 		</div>
 	</section>
 
-	<section class="section contact" id="contact" data-path="~/contact" aria-labelledby="contact-title">
-		<p class="section-tag"><span class="layer-id">L00</span>Contact</p>
-		<h2 class="contact-title" id="contact-title">Get in <em>touch</em>.</h2>
+	<section class="section contact" id="contact" aria-labelledby="contact-title">
+		<h2 class="contact-title" id="contact-title">Get in touch.</h2>
 		<ul class="contact-links">
 			{
 				elsewhere.map((e) => (
@@ -123,24 +116,6 @@ const firstYear = roles.at(-1)?.start.slice(-4);
 		</ul>
 	</section>
 </Base>
-
-<script>
-	import { gsap, ScrollTrigger } from "../scripts/motion";
-
-	// Section reveals: headings and rows settle in once. Final state is the authored layout.
-	gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
-		for (const el of gsap.utils.toArray<HTMLElement>(".section-head h2, .contact-title")) {
-			gsap.from(el, { y: 28, opacity: 0, duration: 0.9, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 88%", once: true } });
-		}
-		const rows = ".now li, .posts li, .jobs li, .contact-links li";
-		gsap.set(rows, { y: 18, opacity: 0 });
-		ScrollTrigger.batch(rows, {
-			start: "top 94%",
-			once: true,
-			onEnter: (els) => gsap.to(els, { y: 0, opacity: 1, duration: 0.6, ease: "power2.out", stagger: 0.06, clearProps: "transform" }),
-		});
-	});
-</script>
 
 <style>
 	.work-more {
@@ -288,10 +263,6 @@ const firstYear = roles.at(-1)?.start.slice(-4);
 		letter-spacing: -0.035em;
 		margin: 0 0 clamp(32px, 5vh, 56px);
 		max-width: 12em;
-	}
-	.contact-title em {
-		color: var(--accent);
-		font-weight: 300;
 	}
 	.contact-links {
 		list-style: none;

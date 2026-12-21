@@ -1,0 +1,42 @@
+---
+import { gem80Usb } from "../data/latency";
+---
+
+<div class="preview">
+	<p>Gem80 · Mean USB latency <span>ms</span></p>
+	{gem80Usb.map(([label, mean, , origin]) => (
+		<div class="run" data-origin={origin}>
+			<span>{label}</span>
+			<span class="track" aria-hidden="true"><i style={{width: `${mean / 10 * 100}%`}}></i></span>
+			<span>{mean.toFixed(2)}</span>
+		</div>
+	))}
+</div>
+
+<style>
+	.preview {
+		background: var(--surface);
+		padding: clamp(14px, 2vw, 28px);
+		font: 12px/1.5 var(--mono);
+	}
+	p {
+		display: flex;
+		justify-content: space-between;
+		margin: 0 0 14px;
+		font: 500 15px var(--sans);
+	}
+	p span { color: var(--muted); font: 12px var(--mono); }
+	.run {
+		display: grid;
+		grid-template-columns: 14ch 1fr 4ch;
+		gap: 12px;
+		align-items: center;
+		padding-block: 4px;
+	}
+	.track { background: var(--border); }
+	i { display: block; height: 7px; background: var(--accent); }
+	[data-origin="stock"] i { background: var(--faint); }
+	@media (max-width: 380px) {
+		.run { font-size: 11px; gap: 8px; }
+	}
+</style>

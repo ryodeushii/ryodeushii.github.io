@@ -4,8 +4,6 @@ import { type RepoStats, repoStats } from "./github";
 export interface Project {
 	entry: CollectionEntry<"projects">;
 	id: string;
-	/** Two-digit index number, "01".."05". */
-	num: string;
 	/** Repository name without the owner. */
 	name: string;
 	href: string;
@@ -22,13 +20,12 @@ export async function getProjects(): Promise<Project[]> {
 	const entries = await getCollection("projects");
 	return entries
 		.sort((a, b) => a.data.order - b.data.order)
-		.map((entry, i) => {
+		.map((entry) => {
 			const { repo, branch, published } = entry.data;
 			const base = `https://github.com/${repo}`;
 			return {
 				entry,
 				id: entry.id,
-				num: String(i + 1).padStart(2, "0"),
 				name: repo.split("/")[1] ?? repo,
 				href: `/projects/${entry.id}/`,
 				repoUrl: published
@@ -52,14 +49,4 @@ export async function getProjectsWithStats(): Promise<ProjectWithStats[]> {
 				: undefined,
 		})),
 	);
-}
-
-/** First sentence of the project's markdown body, as plain text. */
-export function lede(entry: CollectionEntry<"projects">): string {
-	const para = (entry.body ?? "").trim().split(/\n\s*\n/)[0] ?? "";
-	const plain = para
-		.replace(/[*_`#>]/g, "")
-		.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
-		.replace(/\s+/g, " ");
-	return plain.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? plain;
 }

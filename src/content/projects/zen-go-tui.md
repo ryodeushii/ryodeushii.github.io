@@ -2,7 +2,6 @@
 title: zen-go-tui
 tagline: I captured USB traffic from an Antelope Zen Go, documented its HID protocol and built a terminal mixer to control the interface on Linux.
 repo: ryodeushii/zen-go-tui
-figure: meters
 screenshots:
   - src: ../../assets/projects/zen-go-tui/mixer-strips-9-16.png
     alt: Zen Go terminal mixer showing preamp gain, channel strips 9–16 with pan controls and level meters, and the three outputs.

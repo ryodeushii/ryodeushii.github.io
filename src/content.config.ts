@@ -30,12 +30,7 @@ const projects = defineCollection({
 			demo: z.url().optional(),
 			/** Branch the repo link opens on, when it is not the default branch. */
 			branch: z.string().optional(),
-			/** Code-generated figure drawn for the project (see src/lib/figures.ts). */
-			figure: z.enum(["keymap", "scope", "meters", "hex", "flags"]),
-			/**
-			 * Product screenshots, paths relative to the entry. The first one replaces the
-			 * generated figure on the project page; the rest form the gallery.
-			 */
+			/** The first screenshot leads the index row and project page; the rest form the gallery. */
 			screenshots: z
 				.array(z.object({ src: image(), alt: z.string(), caption: z.string() }))
 				.default([]),

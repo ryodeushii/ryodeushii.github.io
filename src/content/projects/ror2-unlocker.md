@@ -3,7 +3,6 @@ title: RoR2 Unlocker
 tagline: A Risk of Rain 2 save editor that leaves every byte outside the edited fields untouched. The desktop and browser editions share one Rust engine.
 repo: ryodeushii/ror2-unlocker
 demo: https://ryodeushii.github.io/ror2-unlocker/
-figure: flags
 screenshots:
   - src: ../../assets/projects/ror2-unlocker/editor.webp
     alt: Browser editor previewing Acrid and Loader unlocks and a lunar coin change from 7 to 250.

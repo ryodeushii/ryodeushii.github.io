@@ -9,9 +9,7 @@ const projects = await getProjectsWithStats();
 
 <Base title="Projects" description="Projects by Evgeny Kapusta (ryodeushii): custom keyboard firmware, a browser-based oscilloscope workstation, a Linux audio mixer, a BIOS profile reader and a game save editor.">
 	<ProjectIndex projects={projects} headingLevel={1} title="Projects">
-		<Fragment slot="tag"><span class="layer-id">L01–L02</span>Firmware · Hardware · Tools</Fragment>
 		<p class="more mono">
-			GitHub statistics are updated whenever the site is built.
 			<a href={`${profile.links.github}?tab=repositories`}>All repositories<span aria-hidden="true"> ↗</span></a>
 		</p>
 	</ProjectIndex>
@@ -22,12 +20,8 @@ const projects = await getProjectsWithStats();
 		padding-top: clamp(40px, 6vw, 80px);
 	}
 	.more {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 8px 24px;
 		margin: 28px 0 0;
-		font-size: 12px;
-		color: var(--faint);
+		font-size: 13px;
 	}
 	.more a {
 		color: var(--muted);

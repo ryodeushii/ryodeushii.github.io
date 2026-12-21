@@ -4,7 +4,6 @@ import { getPosts, linkedPages } from "../lib/blog";
 import { getProjects } from "../lib/projects";
 
 interface Item {
-	k: string;
 	t: string;
 	d: string;
 	href: string;
@@ -19,7 +18,6 @@ const groups: { name: string; items: Item[] }[] = [
 	{
 		name: "Projects",
 		items: projects.map((p) => ({
-			k: p.num,
 			t: p.entry.data.title,
 			d: p.name,
 			href: p.href,
@@ -29,10 +27,10 @@ const groups: { name: string; items: Item[] }[] = [
 	{
 		name: "Pages",
 		items: [
-			...pages.map((p) => ({ k: "§", t: p.label, d: p.note, href: p.href })),
-			{ k: "§", t: "Contact", d: "links and email", href: "/#contact" },
+			...pages.map((p) => ({ t: p.label, d: p.note, href: p.href })),
+			{ t: "Contact", d: "links and email", href: "/#contact" },
 			...(posts.length
-				? [{ k: "§", t: "RSS feed", d: "rss.xml", href: "/rss.xml" }]
+				? [{ t: "RSS feed", d: "rss.xml", href: "/rss.xml" }]
 				: []),
 		],
 	},
@@ -42,7 +40,6 @@ const groups: { name: string; items: Item[] }[] = [
 			const out: Item[] = [];
 			if (p.repoUrl)
 				out.push({
-					k: "↗",
 					t: p.name,
 					d: "repository",
 					href: p.repoUrl,
@@ -50,7 +47,6 @@ const groups: { name: string; items: Item[] }[] = [
 				});
 			if (p.entry.data.demo)
 				out.push({
-					k: "↗",
 					t: `${p.name} · live app`,
 					d: p.entry.data.demo.replace("https://", ""),
 					href: p.entry.data.demo,
@@ -62,7 +58,6 @@ const groups: { name: string; items: Item[] }[] = [
 	{
 		name: "Posts",
 		items: posts.map((post) => ({
-			k: "¶",
 			t: post.data.title,
 			d: post.data.pubDate.toISOString().slice(0, 10),
 			href: `/blog/${post.id}/`,
@@ -72,7 +67,6 @@ const groups: { name: string; items: Item[] }[] = [
 	{
 		name: "Elsewhere",
 		items: elsewhere.map((e) => ({
-			k: "↗",
 			t: e.label,
 			d: e.short,
 			href: e.href,
@@ -84,7 +78,7 @@ const groups: { name: string; items: Item[] }[] = [
 let i = 0;
 ---
 
-<dialog class="palette no-print" id="palette" aria-label="Command palette">
+<dialog class="palette no-print" id="palette" aria-label="Site search">
 	<div class="pal-search">
 		<label for="pal-input" class="visually-hidden">Search projects, pages and links</label>
 		<input
@@ -98,7 +92,7 @@ let i = 0;
 			aria-controls="pal-list"
 			aria-autocomplete="list"
 		/>
-		<kbd class="pal-esc hide-touch">Esc</kbd>
+		<button class="pal-close" type="button">Close</button>
 	</div>
 	<ul class="pal-list" id="pal-list" role="listbox" aria-label="Destinations">
 		{
@@ -109,7 +103,6 @@ let i = 0;
 					</li>
 					{g.items.map((it) => (
 						<li class="pal-item" role="option" id={`pal-o${i++}`} aria-selected="false" data-href={it.href} data-kw={`${it.d} ${it.kw ?? ""} ${g.name}`}>
-							<span class="pi-k">{it.k}</span>
 							<span class="pi-t" data-t={it.t}>
 								{it.t}
 							</span>
@@ -122,7 +115,9 @@ let i = 0;
 		<li class="pal-empty" role="presentation" hidden>No matches</li>
 	</ul>
 	<div class="pal-foot mono">
-		<span class="hide-touch"><kbd>↑</kbd><kbd>↓</kbd> navigate</span><span class="hide-touch"><kbd>↵</kbd> open</span><span class="pal-count" data-pal-count></span>
+		<span class="desktop-keys" aria-hidden="true"><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
+		<span class="desktop-keys" aria-hidden="true"><kbd>↵</kbd> open</span>
+		<span class="pal-count" data-pal-count></span>
 	</div>
 </dialog>
 
@@ -224,6 +219,7 @@ let i = 0;
 	dlg.addEventListener("click", (e) => {
 		if (e.target === dlg) dlg.close();
 	});
+	dlg.querySelector(".pal-close")?.addEventListener("click", () => dlg.close());
 	input.addEventListener("input", () => {
 		render();
 		list.scrollTop = 0;
@@ -319,6 +315,20 @@ let i = 0;
 	.pal-search input::placeholder {
 		color: var(--faint);
 	}
+	.pal-close {
+		min-height: 32px;
+		padding: 0 10px;
+		border: 1px solid var(--border-strong);
+		border-radius: 7px;
+		background: transparent;
+		color: var(--muted);
+		font: 13px var(--sans);
+		cursor: pointer;
+	}
+	.pal-close:hover {
+		color: var(--text);
+		border-color: var(--faint);
+	}
 	.pal-list {
 		list-style: none;
 		margin: 0;
@@ -339,12 +349,6 @@ let i = 0;
 		border-radius: 7px;
 		cursor: pointer;
 		border-left: 2px solid transparent;
-	}
-	.pi-k {
-		font: 400 11px/1 var(--mono);
-		color: var(--faint);
-		width: 26px;
-		flex: none;
 	}
 	.pi-t {
 		font-size: 14.5px;

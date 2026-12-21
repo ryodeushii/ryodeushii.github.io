@@ -34,48 +34,15 @@ export const elsewhere = [
 	},
 ];
 
-/** Planned blog topics, shown on the empty /blog/ page. `layer` ties each topic to a hero layer. */
 export const topics = [
 	{
-		n: "I",
-		title: "AI tooling",
-		desc: "The tools I use to write, review and ship code with AI assistance.",
-		layer: "L04",
+		title: "Working with coding agents",
+		description:
+			"The tools and models I use, how I set up agents and tune their prompts and permissions, and how I plan, review and test changes they write.",
 	},
 	{
-		n: "II",
-		title: "Agent harnesses",
-		desc: "How coding agents are wired: tools, context, permissions and subagents.",
-		layer: "L04",
-	},
-	{
-		n: "III",
-		title: "AI-driven development",
-		desc: "How I plan, review and test changes when an agent writes most of the diff.",
-		layer: "L04",
-	},
-	{
-		n: "IV",
-		title: "AI models",
-		desc: "Which models work well for which engineering tasks, and where they fall short.",
-		layer: "L04",
-	},
-	{
-		n: "V",
-		title: "Harness tuning",
-		desc: "Experiments with prompts, skills and agent settings, and how they change results.",
-		layer: "L04",
-	},
-	{
-		n: "VI",
-		title: "Hardware",
-		desc: "Firmware, USB and HID protocols, test equipment and 3D printing.",
-		layer: "L02",
-	},
-	{
-		n: "VII",
-		title: "PC hardware, overclocking and tuning",
-		desc: "Memory voltages, BIOS profiles and stability testing.",
-		layer: "L02",
+		title: "Firmware and hardware",
+		description:
+			"Experiments with keyboard firmware, USB and HID, test equipment and 3D printing, plus PC overclocking and stability testing.",
 	},
 ];

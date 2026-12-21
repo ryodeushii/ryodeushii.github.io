@@ -22,8 +22,8 @@ const isCurrent = (href: string) =>
 		}
 		<a href={profile.links.github} rel="me">GitHub <span aria-hidden="true">↗</span></a>
 	</nav>
-	<button class="kbd-btn js-only" type="button" data-palette-open aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K /">
-		<span>Search</span><kbd data-mod>Ctrl</kbd><kbd>K</kbd>
+	<button class="search-btn js-only" type="button" data-palette-open aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K /">
+		Search <span class="desktop-keys" aria-hidden="true"><kbd data-mod>Ctrl</kbd><kbd>K</kbd></span>
 	</button>
 </header>
 
@@ -86,28 +86,26 @@ const isCurrent = (href: string) =>
 		height: 1px;
 		background: var(--accent);
 	}
-	.kbd-btn {
+	.search-btn {
 		justify-self: end;
 		display: inline-flex;
 		align-items: center;
-		gap: 2px;
+		gap: 12px;
+		min-height: 32px;
 		font: 13px var(--sans);
 		color: var(--muted);
 		background: var(--surface);
 		border: 1px solid var(--border);
 		border-radius: 7px;
-		padding: 5px 6px 5px 12px;
+		padding: 5px 12px;
 		cursor: pointer;
 		transition:
 			color 0.2s,
 			border-color 0.2s;
 	}
-	.kbd-btn:hover {
+	.search-btn:hover {
 		color: var(--text);
 		border-color: var(--faint);
-	}
-	.kbd-btn span {
-		margin-right: 12px;
 	}
 	@media (max-width: 899px) {
 		.top {
@@ -118,7 +116,7 @@ const isCurrent = (href: string) =>
 		.mark {
 			padding-left: var(--pad);
 		}
-		.kbd-btn {
+		.search-btn {
 			margin-right: var(--pad);
 		}
 		.nav {
@@ -136,17 +134,6 @@ const isCurrent = (href: string) =>
 		.nav a[aria-current="page"]::after {
 			left: 10px;
 			right: 10px;
-		}
-	}
-	@media (pointer: coarse) {
-		.kbd-btn kbd {
-			display: none;
-		}
-		.kbd-btn {
-			padding: 7px 12px;
-		}
-		.kbd-btn span {
-			margin-right: 0;
 		}
 	}
 </style>
