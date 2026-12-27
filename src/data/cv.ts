@@ -21,7 +21,7 @@ export const profile = {
 		coffee: "https://buymeacoffee.com/ryodeushii",
 	},
 	about:
-		"Backend engineer with 10+ years of experience, mostly in Node.js, TypeScript and Go. At Viessmann / Carrier Global, I build the services that connect HVAC equipment to an IoT platform: an MQTT-SN broker, message routing on EMQX and fleet provisioning. Before that, I worked on trade execution, real-time logistics and search. Outside work, I maintain custom firmware for four NuPhy keyboards, cutting average USB key latency on the Gem80 from about 9.4 ms to 1.5 ms. I also reverse-engineer USB devices, from oscilloscopes to audio interfaces.",
+		"Backend engineer with 10+ years of experience, mostly in Node.js, TypeScript and Go. At Viessmann / Carrier Global, I build the IoT services that connect, provision and manage HVAC equipment. Before that, I worked on trade execution, real-time logistics and search. Outside work, I maintain custom firmware for four NuPhy keyboards, cutting average USB key latency on the Gem80 from about 9.4 ms to 1.5 ms. I also reverse-engineer USB devices, from oscilloscopes to audio interfaces.",
 };
 
 export const skills: Record<string, string[]> = {
@@ -29,9 +29,10 @@ export const skills: Record<string, string[]> = {
 	Backend: ["Node.js", "Express", "Fastify", "NestJS", "Gin", "Echo", "Fiber"],
 	Messaging: [
 		"MQTT",
-		"MQTT-SN",
-		"EMQX",
 		"RabbitMQ",
+		"EMQX",
+		"Azure IoT Hub",
+		"MQTT-SN",
 		"Amazon SQS",
 		"WebSockets",
 	],
@@ -52,21 +53,23 @@ export const roles: Role[] = [
 		summary:
 			"Connectivity services for an IoT platform that processes millions of events from HVAC equipment worldwide every day.",
 		highlights: [
-			"Built an in-house MQTT-SN broker that connects resource-constrained devices to the platform",
-			"Built high-throughput MQTT message routing on EMQX",
+			"Led the architecture and design of a lower-cost MQTT backend on RabbitMQ with custom device twin management (migration in progress)",
+			"Led the architecture and design work to standardize services on NestJS and shared libraries, with a monorepo for tools and libraries",
+			"Refactored testing across projects and did most of the work to shrink Docker images and improve delivery reliability",
 			"Designed the connectivity, access-control and traffic-forwarding pipelines that let the mobile apps monitor and control devices in real time",
 			"Built device provisioning and onboarding workflows that reduce manual setup for large fleets",
-			"Run the services on Kubernetes with Jenkins-based CI/CD",
+			"Earlier, built an in-house MQTT-SN broker for resource-constrained devices and high-throughput MQTT routing on EMQX (both since replaced)",
 		],
 		stack: [
 			"Node.js",
 			"TypeScript",
-			"EMQX",
-			"MQTT-SN",
+			"NestJS",
 			"RabbitMQ",
+			"MQTT",
 			"MongoDB",
 			"PostgreSQL",
 			"Redis",
+			"Docker",
 			"Kubernetes",
 			"Jenkins",
 		],
