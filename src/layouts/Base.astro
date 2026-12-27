@@ -13,6 +13,7 @@ import Palette from "../components/Palette.astro";
 import { profile } from "../data/cv";
 import { site } from "../data/site";
 import { hasPosts } from "../lib/blog";
+import { SCHEME_PREFIX, schemeCss } from "../lib/schemes";
 
 interface Props {
 	title?: string;
@@ -78,8 +79,11 @@ const blog = await hasPosts();
 		<meta name="twitter:card" content={imageUrl ? "summary_large_image" : "summary"} />
 		<meta name="twitter:title" content={title ?? fullTitle} />
 		<meta name="twitter:description" content={description} />
-		<script is:inline>
+		<style is:inline set:html={schemeCss} />
+		<script is:inline define:vars={{ SCHEME_PREFIX }}>
 			document.documentElement.classList.add("js");
+			if (window.name.startsWith(SCHEME_PREFIX))
+				document.documentElement.dataset.scheme = window.name.slice(SCHEME_PREFIX.length);
 		</script>
 		<slot name="head" />
 	</head>
@@ -124,6 +128,6 @@ const blog = await hasPosts();
 		text-decoration: none;
 	}
 	.foot a:hover {
-		color: var(--accent);
+		color: var(--accent-text);
 	}
 </style>

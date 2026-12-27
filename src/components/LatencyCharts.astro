@@ -84,16 +84,16 @@ const scale = (ms: number) => `${(ms / 32) * 100}%`;
 	th:first-child { width: 30%; text-align: left; font: 13px/1.4 var(--sans); }
 	thead th { color: var(--muted); }
 	.series { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 12px; }
-	.series span::before { content: ""; display: inline-block; margin-right: 8px; width: 20px; height: 9px; background: var(--accent); }
+	.series span::before { content: ""; display: inline-block; margin-right: 8px; width: 20px; height: 9px; background: var(--accent-mark); }
 	.series [data-origin="stock"]::before, [data-origin="stock"] .track span { background: var(--faint); }
 	.mean { width: 5ch; padding-left: 12px; box-sizing: content-box; }
 	th:last-child { width: 7ch; }
-	[data-origin="custom"] .mean { color: var(--accent); }
+	[data-origin="custom"] .mean { color: var(--accent-text); }
 	th:nth-child(2), td:nth-child(2) { padding: 0 10px; }
 	.axis, .track { position: relative; }
 	.axis span { position: absolute; transform: translate(-50%, -50%); }
 	.track { height: 12px; background: var(--raised); }
-	.track span { display: block; height: 100%; background: var(--accent); }
+	.track span { display: block; height: 100%; background: var(--accent-mark); }
 	.track i { position: absolute; top: -2px; height: 16px; width: 2px; background: var(--text); transform: translateX(-50%); }
 	@media (max-width: 500px) {
 		.axis span:nth-child(even) { display: none; }

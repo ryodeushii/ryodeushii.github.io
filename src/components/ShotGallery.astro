@@ -187,7 +187,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 	}
 	.n,
 	.lb-n {
-		color: var(--accent);
+		color: var(--accent-text);
 		font-variant-numeric: tabular-nums;
 		white-space: nowrap;
 	}
@@ -208,7 +208,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 		animation: lb-in 0.22s var(--ease);
 	}
 	.lb::backdrop {
-		background: rgba(13, 12, 11, 0.94);
+		background: color-mix(in srgb, var(--bg) 94%, transparent);
 		backdrop-filter: blur(6px);
 	}
 	.lb-fig {
@@ -226,7 +226,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 		max-height: calc(100dvh - 2 * clamp(12px, 3vw, 40px) - 110px);
 		object-fit: contain;
 		border-radius: 6px;
-		box-shadow: 0 0 0 1px rgba(238, 232, 222, 0.12);
+		box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 12%, transparent);
 		cursor: default;
 	}
 	.lb-cap {
@@ -258,8 +258,8 @@ const pad = (n: number) => String(n).padStart(2, "0");
 		font-size: 16px;
 	}
 	.lb-btn:hover {
-		border-color: var(--accent);
-		color: var(--accent);
+		border-color: var(--accent-mark);
+		color: var(--accent-text);
 	}
 	@keyframes lb-in {
 		from {
