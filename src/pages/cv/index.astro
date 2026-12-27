@@ -203,12 +203,12 @@ const jobId = (company: string) =>
 		font-size: 15px;
 		text-decoration: none;
 		color: var(--text);
-		border-bottom: 1px solid #4a443d;
+		border-bottom: 1px solid var(--link-line);
 		width: fit-content;
 	}
 	.contacts a:hover {
-		color: var(--accent);
-		border-color: var(--accent);
+		color: var(--accent-text);
+		border-color: var(--accent-mark);
 	}
 	.cv-actions {
 		display: flex;
@@ -294,12 +294,12 @@ const jobId = (company: string) =>
 		background: var(--bg);
 	}
 	.is-now .node {
-		border-color: var(--accent);
+		border-color: var(--accent-mark);
 		background: var(--accent);
 		box-shadow: 0 0 0 4px var(--accent-soft);
 	}
 	.is-now .when {
-		color: var(--accent);
+		color: var(--accent-text);
 	}
 	.company {
 		margin: 0;

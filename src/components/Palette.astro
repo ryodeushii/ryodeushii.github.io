@@ -276,11 +276,11 @@ let i = 0;
 		padding: 0;
 		background: var(--raised);
 		color: var(--text);
-		border: 1px solid #34302b;
+		border: 1px solid var(--dialog-border);
 		border-radius: 12px;
 		box-shadow:
-			0 30px 80px rgba(0, 0, 0, 0.55),
-			0 0 0 1px rgba(0, 0, 0, 0.4);
+			0 30px 80px rgb(0 0 0 / calc(0.55 * var(--shade))),
+			0 0 0 1px rgb(0 0 0 / calc(0.4 * var(--shade)));
 		overflow: hidden;
 	}
 	.palette::backdrop {
@@ -355,7 +355,7 @@ let i = 0;
 	}
 	.pi-t :global(mark) {
 		background: none;
-		color: var(--accent);
+		color: var(--accent-text);
 	}
 	.pi-d {
 		margin-left: auto;
@@ -368,7 +368,7 @@ let i = 0;
 	}
 	.pal-item[aria-selected="true"] {
 		background: var(--accent-soft);
-		border-left-color: var(--accent);
+		border-left-color: var(--accent-mark);
 	}
 	.pal-item[aria-selected="true"] .pi-d {
 		color: var(--muted);

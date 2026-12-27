@@ -70,7 +70,7 @@ const full = await fullSize(src);
 		position: absolute;
 		inset: 0;
 		z-index: -1;
-		background: radial-gradient(120% 90% at 50% 40%, transparent 30%, rgba(13, 12, 11, 0.7));
+		background: radial-gradient(120% 90% at 50% 40%, transparent 30%, color-mix(in srgb, var(--bg) 70%, transparent));
 	}
 	.shot-link {
 		position: relative;
@@ -90,8 +90,8 @@ const full = await fullSize(src);
 		max-height: min(78vh, 840px);
 		border-radius: 6px;
 		box-shadow:
-			0 0 0 1px rgba(238, 232, 222, 0.12),
-			0 24px 64px -24px rgba(0, 0, 0, 0.8);
+			0 0 0 1px color-mix(in srgb, var(--text) 12%, transparent),
+			0 24px 64px -24px rgb(0 0 0 / calc(0.8 * var(--shade)));
 	}
 	.zoom {
 		position: absolute;
@@ -100,7 +100,7 @@ const full = await fullSize(src);
 		padding: 4px 8px;
 		font-size: 11px;
 		color: var(--text);
-		background: rgba(13, 12, 11, 0.78);
+		background: color-mix(in srgb, var(--bg) 78%, transparent);
 		border: 1px solid var(--border-strong);
 		border-radius: 4px;
 		opacity: 0;
@@ -120,7 +120,7 @@ const full = await fullSize(src);
 		color: var(--faint);
 	}
 	.n {
-		color: var(--accent);
+		color: var(--accent-text);
 		margin-right: 10px;
 	}
 	.meta {

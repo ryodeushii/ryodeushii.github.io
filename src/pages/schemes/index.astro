@@ -1,0 +1,429 @@
+---
+import "@fontsource-variable/geist/wght.css";
+import "@fontsource-variable/geist-mono/wght.css";
+import "@fontsource-variable/newsreader/opsz.css";
+import "../../styles/global.css";
+import { getProjectsWithStats } from "../../lib/projects";
+import { SCHEME_PREFIX, schemes } from "../../lib/schemes";
+
+const kinds = [...new Set(schemes.map((s) => s.kind))];
+const pages = [
+	{ label: "Home", href: "/" },
+	{ label: "Projects", href: "/projects/" },
+	{ label: "CV", href: "/cv/" },
+	...(await getProjectsWithStats()).map((p) => ({
+		label: p.entry.data.title,
+		href: p.href,
+	})),
+];
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="robots" content="noindex" />
+		<title>Color schemes on ryodeushii.github.io</title>
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+	</head>
+	<body>
+		<main class="page">
+			<header class="intro">
+				<h1>Color schemes on the real site</h1>
+				<p>Open one to compare it with the current colors. Both sides are the working site, so you can scroll, hover and follow links.</p>
+			</header>
+
+			<section aria-labelledby="k-current">
+				<h2 id="k-current">Current</h2>
+				<ul class="grid" role="list">
+					<li>
+						<div class="card">
+							<img src="/schemes/current.webp" alt="Homepage in the current colors" width="720" height="450" />
+							<span class="name">Graphite, bone, cyan</span>
+							<span class="chips">
+								{["#0D0C0B", "#EEE8DE", "#6CCFE0"].map((c) => <span><i style={`background:${c}`} />{c}</span>)}
+							</span>
+						</div>
+					</li>
+				</ul>
+			</section>
+
+			{kinds.map((kind, k) => (
+				<section aria-labelledby={`k-${k}`}>
+					<h2 id={`k-${k}`}>{kind}</h2>
+					<ul class="grid" role="list">
+						{schemes.filter((s) => s.kind === kind).map((s) => (
+							<li>
+								<button class="card" type="button" data-open={s.id}>
+									<img src={`/schemes/${s.id}.webp`} alt={`Homepage in ${s.names[0]}`} width="720" height="450" loading="lazy" />
+									<span class="name">{s.names.join(", ")}</span>
+									<span class="chips">
+										{s.colors.map((c) => <span><i style={`background:${c}`} />{c}</span>)}
+									</span>
+									{s.accentContrast < 3 && (
+										<span class="warn">Accent is {s.accentContrast}:1 on the background; links use a darker or lighter version</span>
+									)}
+								</button>
+							</li>
+						))}
+					</ul>
+				</section>
+			))}
+		</main>
+
+		<dialog class="cmp" aria-label="Compare schemes" data-prefix={SCHEME_PREFIX}>
+			<div class="bar">
+				<label>Page
+					<select name="page">{pages.map((p) => <option value={p.href}>{p.label}</option>)}</select>
+				</label>
+				<label>Width
+					<select name="width"><option value="1440">Desktop</option><option value="390">Mobile</option></select>
+				</label>
+				<label class="solo"><input type="checkbox" name="solo" />Right side only</label>
+				<button type="button" data-close>Close <kbd>Esc</kbd></button>
+			</div>
+			<div class="panes">
+				{["a", "b"].map((side) => (
+					<section class="pane" data-side={side}>
+						<div class="pane-head">
+							{side === "b" && <button type="button" data-step="-1" aria-label="Previous scheme">←</button>}
+							<select name={side} aria-label={side === "a" ? "Left scheme" : "Right scheme"}>
+								<option value="">Current</option>
+								{kinds.map((kind) => (
+									<optgroup label={kind}>
+										{schemes.filter((s) => s.kind === kind).map((s) => <option value={s.id}>{s.names[0]}</option>)}
+									</optgroup>
+								))}
+							</select>
+							{side === "b" && <button type="button" data-step="1" aria-label="Next scheme" autofocus>→</button>}
+						</div>
+						<div class="view"><iframe title={side === "a" ? "Left preview" : "Right preview"}></iframe></div>
+					</section>
+				))}
+			</div>
+		</dialog>
+	</body>
+</html>
+
+<script>
+	const dialog = document.querySelector("dialog") as HTMLDialogElement;
+	const prefix = dialog.dataset.prefix ?? "";
+	const control = <T extends HTMLElement>(name: string) => dialog.querySelector(`[name="${name}"]`) as T;
+	const pageSelect = control<HTMLSelectElement>("page");
+	const widthSelect = control<HTMLSelectElement>("width");
+	const solo = control<HTMLInputElement>("solo");
+	const panes = [...dialog.querySelectorAll<HTMLElement>(".pane")].map((el) => ({
+		el,
+		select: el.querySelector("select") as HTMLSelectElement,
+		view: el.querySelector(".view") as HTMLElement,
+		frame: el.querySelector("iframe") as HTMLIFrameElement,
+	}));
+	const [left, right] = panes;
+	type Pane = typeof left;
+
+	const saveState = () => {
+		const state = new URLSearchParams({ a: left.select.value, b: right.select.value, page: pageSelect.value, width: widthSelect.value });
+		if (solo.checked) state.set("solo", "1");
+		history.replaceState(null, "", dialog.open ? `#${state}` : location.pathname);
+	};
+
+	const paint = ({ frame, select }: Pane) => {
+		const win = frame.contentWindow;
+		if (!win) return;
+		win.name = select.value ? prefix + select.value : "";
+		const root = win.document.documentElement;
+		if (select.value) root.dataset.scheme = select.value;
+		else delete root.dataset.scheme;
+	};
+
+	// The frame keeps its real CSS width and is scaled to the pane, so the desktop layout stays desktop.
+	const fit = () => {
+		for (const { view, frame } of panes) {
+			const { clientWidth: w, clientHeight: h } = view;
+			if (!w) continue;
+			const target = Number(widthSelect.value);
+			const width = target === 1440 ? Math.max(target, w) : Math.min(target, w);
+			const scale = Math.min(1, w / width);
+			frame.style.width = `${width}px`;
+			frame.style.height = `${h / scale}px`;
+			frame.style.transform = `scale(${scale})`;
+			frame.style.marginLeft = `${Math.max(0, (w - width * scale) / 2)}px`;
+		}
+	};
+	const observer = new ResizeObserver(fit);
+	for (const p of panes) observer.observe(p.view);
+
+	const go = (href: string) => {
+		for (const { frame } of panes) frame.contentWindow?.location.replace(href);
+	};
+
+	const step = (by: number) => {
+		const { select } = right;
+		const count = select.options.length;
+		select.selectedIndex = (select.selectedIndex + by + count) % count;
+		paint(right);
+		saveState();
+	};
+
+	const onKey = (e: KeyboardEvent) => {
+		const doc = (e.target as Element | null)?.ownerDocument;
+		const inFrame = doc !== document;
+		if (e.ctrlKey || e.metaKey || e.altKey || (inFrame && doc?.querySelector("dialog[open]"))) return;
+		if (e.key === "Escape" && inFrame) return dialog.close();
+		if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+		if (!dialog.open || (e.target as Element).matches("input, textarea, select")) return;
+		e.preventDefault();
+		step(e.key === "ArrowRight" ? 1 : -1);
+	};
+	document.addEventListener("keydown", onKey);
+
+	for (const pane of panes) {
+		const other = pane === left ? right : left;
+		pane.frame.addEventListener("load", () => {
+			const win = pane.frame.contentWindow;
+			if (!win || win.location.href === "about:blank") return;
+			paint(pane);
+			win.addEventListener("keydown", onKey);
+			win.addEventListener("scroll", () => {
+				const peer = other.frame.contentWindow;
+				if (peer && Math.abs(peer.scrollY - win.scrollY) > 1) peer.scrollTo({ top: win.scrollY, behavior: "instant" });
+			}, { passive: true });
+			// Other sites and the PDF refuse to load in a frame.
+			win.document.addEventListener("click", (e) => {
+				const link = (e.target as Element).closest<HTMLAnchorElement>("a[href]");
+				if (link && (link.origin !== location.origin || !link.pathname.endsWith("/"))) link.target = "_blank";
+			}, true);
+			const { pathname } = win.location;
+			pageSelect.value = pathname;
+			saveState();
+			const peer = other.frame.contentWindow;
+			if (peer && peer.location.pathname !== pathname) peer.location.replace(pathname);
+		});
+		pane.select.addEventListener("change", () => {
+			paint(pane);
+			saveState();
+		});
+	}
+
+	const open = (state: { a?: string; b: string; page?: string; width?: string; solo?: boolean }) => {
+		left.select.value = state.a ?? "";
+		right.select.value = state.b;
+		pageSelect.value = state.page ?? "/";
+		widthSelect.value = state.width ?? "1440";
+		solo.checked = state.solo ?? false;
+		dialog.classList.toggle("is-solo", solo.checked);
+		dialog.showModal();
+		fit();
+		for (const p of panes) if (p.frame.contentWindow) p.frame.contentWindow.name = p.select.value ? prefix + p.select.value : "";
+		go(pageSelect.value || "/");
+		saveState();
+	};
+
+	for (const card of document.querySelectorAll<HTMLElement>("[data-open]"))
+		card.addEventListener("click", () => open({ b: card.dataset.open ?? "" }));
+	for (const b of dialog.querySelectorAll<HTMLElement>("[data-step]")) b.addEventListener("click", () => step(Number(b.dataset.step)));
+	dialog.querySelector("[data-close]")?.addEventListener("click", () => dialog.close());
+	dialog.addEventListener("close", saveState);
+	pageSelect.addEventListener("change", () => go(pageSelect.value));
+	widthSelect.addEventListener("change", () => {
+		fit();
+		saveState();
+	});
+	solo.addEventListener("change", () => {
+		dialog.classList.toggle("is-solo", solo.checked);
+		saveState();
+	});
+
+	const hash = new URLSearchParams(location.hash.slice(1));
+	const b = hash.get("b");
+	if (b !== null)
+		open({ a: hash.get("a") ?? "", b, page: hash.get("page") ?? "/", width: hash.get("width") ?? "1440", solo: hash.has("solo") });
+</script>
+
+<style>
+	.page {
+		width: 100%;
+		max-width: 1560px;
+		margin: 0 auto;
+		padding: 48px var(--pad) 96px;
+	}
+	.intro h1 {
+		margin: 0;
+		font: 400 clamp(34px, 4vw, 52px) / 1.05 var(--serif);
+		letter-spacing: -0.025em;
+	}
+	.intro p {
+		margin: 14px 0 0;
+		max-width: 62ch;
+		color: var(--muted);
+	}
+	section > h2 {
+		margin: 48px 0 16px;
+		font: 600 18px var(--sans);
+	}
+	.grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr));
+		gap: 28px 20px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.card {
+		display: grid;
+		gap: 6px;
+		width: 100%;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--text);
+		font: 500 15px var(--sans);
+		text-align: left;
+	}
+	button.card {
+		cursor: pointer;
+	}
+	.card img {
+		display: block;
+		width: 100%;
+		height: auto;
+		margin-bottom: 6px;
+		border: 1px solid var(--border-strong);
+		border-radius: 7px;
+		transition: border-color 0.15s;
+	}
+	button.card:hover img {
+		border-color: var(--text);
+	}
+	.chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px 16px;
+		font: 12px var(--mono);
+		color: var(--muted);
+	}
+	.chips > span {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+	}
+	.chips i {
+		width: 14px;
+		height: 14px;
+		border: 1px solid var(--border-strong);
+		border-radius: 3px;
+	}
+	.warn {
+		font: 400 13px/1.4 var(--sans);
+		color: var(--faint);
+	}
+
+	.cmp {
+		width: 100vw;
+		height: 100dvh;
+		max-width: none;
+		max-height: none;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		background: var(--bg);
+		color: var(--text);
+	}
+	.cmp[open] {
+		display: grid;
+		grid-template-rows: auto minmax(0, 1fr);
+	}
+	:global(html:has(.cmp[open])) {
+		overflow: hidden;
+	}
+	.bar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px 20px;
+		padding: 8px 12px;
+		border-bottom: 1px solid var(--border);
+		font-size: 13px;
+		color: var(--muted);
+	}
+	.bar label {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+	}
+	.bar input {
+		accent-color: var(--accent);
+	}
+	.cmp select,
+	.cmp button {
+		height: 32px;
+		padding: 0 10px;
+		border: 1px solid var(--border-strong);
+		border-radius: 7px;
+		background: var(--surface);
+		color: var(--text);
+		font: 13px var(--sans);
+	}
+	.cmp button {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		cursor: pointer;
+	}
+	.cmp :is(select, button):hover {
+		border-color: var(--faint);
+	}
+	[data-close] {
+		margin-left: auto;
+	}
+	.panes {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		min-height: 0;
+	}
+	.pane {
+		display: grid;
+		grid-template-rows: auto minmax(0, 1fr);
+		min-height: 0;
+	}
+	.pane + .pane {
+		border-left: 1px solid var(--border-strong);
+	}
+	.pane-head {
+		display: flex;
+		gap: 6px;
+		padding: 8px 12px;
+	}
+	.view {
+		overflow: hidden;
+		background: var(--surface);
+	}
+	iframe {
+		display: block;
+		border: 0;
+		transform-origin: 0 0;
+	}
+	.is-solo .panes {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.is-solo [data-side="a"] {
+		display: none;
+	}
+	.is-solo .pane + .pane {
+		border-left: 0;
+	}
+	@media (max-width: 899px) {
+		.panes {
+			grid-template-columns: minmax(0, 1fr);
+			grid-template-rows: repeat(2, minmax(0, 1fr));
+		}
+		.is-solo .panes {
+			grid-template-rows: minmax(0, 1fr);
+		}
+		.pane + .pane {
+			border-left: 0;
+			border-top: 1px solid var(--border-strong);
+		}
+	}
+</style>

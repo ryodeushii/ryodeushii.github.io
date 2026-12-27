@@ -63,12 +63,12 @@ const layers = [
 											{[60,152].map(y => <rect x="24" y={y-10} width="20" height="20" rx="3" />)}
 											{[60,130,200].map(y => <circle cx="366" cy={y} r="10" />)}
 										</g>
-										<rect x="144" y="86" width="112" height="88" rx="6" fill="var(--surface)" stroke="var(--accent)" stroke-width="2" />
-										<g text-anchor="middle" fill="var(--text)">
+										<rect x="144" y="86" width="112" height="88" rx="6" fill="var(--plane)" stroke="var(--plane-accent)" stroke-width="2" />
+										<g text-anchor="middle" fill="var(--plane-ink)">
 											<text x="200" y="126">MQTT</text>
 											<text x="200" y="150">broker</text>
 										</g>
-										<g fill="var(--accent)">
+										<g fill="var(--plane-accent)">
 											<circle cx="76" cy="152" r="5" />
 											<circle cx="300" cy="84" r="5" />
 											<circle cx="332" cy="200" r="5" />
@@ -332,10 +332,13 @@ const layers = [
 		position: absolute;
 		inset: 0;
 		overflow: hidden;
-		border: 1px solid rgba(238, 232, 222, 0.38);
+		border: 1px solid color-mix(in srgb, var(--plane-ink) 38%, transparent);
 		border-radius: 6px;
-		background: var(--surface);
+		background: var(--plane);
 		transition: border-color 0.25s, opacity 0.25s;
+	}
+	.plane:has(img) {
+		background: var(--media-bg);
 	}
 	.plane img {
 		width: 100%;
@@ -344,7 +347,7 @@ const layers = [
 		opacity: 0.72;
 	}
 	.layer.is-active .plane {
-		border-color: var(--accent);
+		border-color: var(--accent-mark);
 	}
 	.rig:has(.is-active) .layer:not(.is-active) .plane {
 		opacity: 0.32;
@@ -352,18 +355,18 @@ const layers = [
 	.routing {
 		width: 100%;
 		height: 100%;
-		color: var(--accent);
+		color: var(--plane-accent);
 		font: 500 18px var(--mono);
 	}
 	.keygrid {
 		position: absolute;
 		inset: 34px 16px 30px;
 		background-image:
-			linear-gradient(to right, rgba(238, 232, 222, 0.17) 1px, transparent 1px),
-			linear-gradient(to bottom, rgba(238, 232, 222, 0.17) 1px, transparent 1px);
+			linear-gradient(to right, color-mix(in srgb, var(--plane-ink) 17%, transparent) 1px, transparent 1px),
+			linear-gradient(to bottom, color-mix(in srgb, var(--plane-ink) 17%, transparent) 1px, transparent 1px);
 		background-size: calc(100% / 16) calc(100% / 6);
-		border-right: 1px solid rgba(238, 232, 222, 0.17);
-		border-bottom: 1px solid rgba(238, 232, 222, 0.17);
+		border-right: 1px solid color-mix(in srgb, var(--plane-ink) 17%, transparent);
+		border-bottom: 1px solid color-mix(in srgb, var(--plane-ink) 17%, transparent);
 	}
 	.key {
 		position: absolute;
@@ -373,7 +376,7 @@ const layers = [
 		height: calc(100% / 6 - 3px);
 		border-radius: 2px;
 		background: var(--accent);
-		box-shadow: 0 0 14px 2px rgba(108, 207, 224, 0.55);
+		box-shadow: 0 0 14px 2px color-mix(in srgb, var(--accent-mark) 55%, transparent);
 	}
 	.anchor {
 		position: absolute;
@@ -386,7 +389,7 @@ const layers = [
 		position: absolute;
 		inset: 6% 4%;
 		transform: translateZ(-24px);
-		background: radial-gradient(closest-side, rgba(0, 0, 0, 0.7), transparent);
+		background: radial-gradient(closest-side, rgb(0 0 0 / calc(0.7 * var(--shade))), transparent);
 		filter: blur(14px);
 	}
 
@@ -443,13 +446,13 @@ const layers = [
 	}
 	.callout-name::after {
 		content: " →";
-		color: var(--accent);
+		color: var(--accent-text);
 	}
 	.callout:is(:hover, :focus-visible) .callout-name {
-		color: var(--accent);
+		color: var(--accent-text);
 	}
 	.callout:is(:hover, :focus-visible) .leader {
-		background: var(--accent);
+		background: var(--accent-mark);
 	}
 
 	@media (min-width: 900px) and (max-height: 820px) {

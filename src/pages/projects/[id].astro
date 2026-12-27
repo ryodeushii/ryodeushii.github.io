@@ -166,8 +166,8 @@ const [heroShot, ...galleryShots] = d.screenshots;
 		border-bottom: 1px solid var(--border);
 	}
 	.crumbs a:hover {
-		color: var(--accent);
-		border-color: var(--accent);
+		color: var(--accent-text);
+		border-color: var(--accent-mark);
 	}
 	h1 {
 		margin: 0;
@@ -196,11 +196,11 @@ const [heroShot, ...galleryShots] = d.screenshots;
 		margin-top: 32px;
 	}
 	.btn-live {
-		border-color: rgba(108, 207, 224, 0.5);
-		color: var(--accent);
+		border-color: color-mix(in srgb, var(--accent-mark) 50%, transparent);
+		color: var(--accent-text);
 	}
 	.btn-live:hover {
-		border-color: var(--accent);
+		border-color: var(--accent-mark);
 		background: var(--accent-soft);
 	}
 	.actions:empty {
@@ -238,11 +238,11 @@ const [heroShot, ...galleryShots] = d.screenshots;
 	.facts a {
 		color: var(--text);
 		text-decoration: none;
-		border-bottom: 1px solid #4a443d;
+		border-bottom: 1px solid var(--link-line);
 	}
 	.facts a:hover {
-		color: var(--accent);
-		border-color: var(--accent);
+		color: var(--accent-text);
+		border-color: var(--accent-mark);
 	}
 	.branch {
 		color: var(--faint);
@@ -279,7 +279,7 @@ const [heroShot, ...galleryShots] = d.screenshots;
 		letter-spacing: -0.015em;
 	}
 	.pn-link:hover .pn-title {
-		color: var(--accent);
+		color: var(--accent-text);
 	}
 
 	@media (max-width: 899px) {
